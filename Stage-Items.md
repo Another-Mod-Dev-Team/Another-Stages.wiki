@@ -2,47 +2,129 @@
 
 [← Home](Home)
 
+Restrict items based on player, team, or world stages.
+
 When **Another Stages** is installed it owns item gating. Library no longer applies its own item handler (avoids double-filter). Old pack files keep working.
 
-## KubeJS
+| Feature | Since |
+|---------|--------|
+| Datapack `another_stages:stage_item` | 26.1.2 |
+| Legacy types `iska_utils` / `iska_lib` | 26.1.2 |
+| `exclude` | 26.1.2 |
+| `tooltips` / `hide_default_tooltips` | 26.1.2 |
+| `recipe_viewer` (`overlay` / `hardcore` / `hide`) | 26.1.2 |
+| `hide_item_name` / `hidden_item_name` (Unfamiliar or custom) | 26.1.2 |
+| `other_case: ["all"]` | 26.1.2 |
+| KubeJS fluent managers (`AnotherStages.items`) | 26.1.2 |
+| DEF_OR / DEF_AND + `.when` | 26.1.2 |
 
-Restrictions are still **declarative JSON** (`another_stages:stage_item`). From KubeJS write them under `kubejs/data/...` (or any datapack writer); there is no event API that mutates rules at runtime.
+`overwritable` is obsolete and ignored if present.
 
-### Query bindings
+---
 
-With **KubeJS** present, scripts get bindings `AnotherStages` and `Stages` (same class):
+## 1. KubeJS (preferred)
+
+Binding: **`AnotherStages` only** (no `Stages` alias). Put restrictions in **`server_scripts`**.
+
+### Classic AND
 
 ```js
-PlayerEvents.loggedIn(event => {
-  const player = event.player
-  if (Stages.playerHasStage(player, 'bronze_age')) {
-    player.tell('Welcome back to the bronze age')
-  }
-  if (Stages.teamHasStage(player, 'team_unlock')) {
-    // personal + team stages (Library FTB sync)
-  }
-  if (Stages.worldHasStage(player.level, 'global_event')) {
-    // …
-  }
-  // Optional regex on stage ids
-  if (Stages.playerHasStageMatching(player, '^age_')) { /* … */ }
-  if (Stages.teamHasStageMatching(player, 'quest_.*')) { /* … */ }
-  if (Stages.worldHasStageMatching(player.level, 'event_.*')) { /* … */ }
-})
+AnotherStages.items.restrict()
+  .id('pack:bronze_swords') // optional; otherwise auto-id
+  .logicAnd()
+  .stages([
+    { stage_type: 'player', stage: 'bronze_age', is: false },
+  ])
+  .items(['minecraft:diamond_sword', '#c:tools', '@ae2'])
+  .exclude(['minecraft:wooden_sword'])
+  .rightClick().mainHand()
+  // or .otherCaseAll()
+  .blockDrop()
+  .tooltip(Text.translate('another_stages.tooltip.locked_bronze'))
+  .tooltip(Text.of('Requires bronze age'))
+  .hideDefaultTooltips(false)
+  .viewerOverlay() // or .viewerHardcore() / .viewerHide()
+  .hideItemName(true) // default: Unfamiliar Item (red); false = real name + lock chars
+  .hiddenItemName(Text.translate('pack.custom.locked_name')) // optional custom; or string lang/literal
 ```
 
-| Method | Notes |
-|--------|--------|
-| `playerHasStage(player, stage)` | Personal stages only |
-| `teamHasStage(player, stage)` | Player team stages (Library) |
-| `worldHasStage(level, stage)` | World stages |
-| `playerHasStageMatching(player, regex)` | Any personal stage id matching regex |
-| `teamHasStageMatching(player, regex)` | Any team stage id matching regex |
-| `worldHasStageMatching(level, regex)` | Any world stage id matching regex |
+Prefer **bundled** datapack files (one JSON, many `restrictions`) when not using Kube.
 
-Stage **add/remove/list** stay on Library (`/iska_lib_stage …`). Manual `call_action` is on `/another_stages call_action …`.
+Auto-id form: `another_stages:kjs/item/<fingerprint>` (collisions get `_2`, `_3`, …).
 
-## Datapack (JSON)
+### DEF_OR (branches)
+
+Indices in `.when([...], …)` match positions in `.stages([...])` (same model as JSON `if` / `conditions`).
+
+```js
+AnotherStages.items.restrict()
+  .id('pack:def_or_demo')
+  .logicDefOr()
+  .stages([
+    { stage_type: 'player', stage: 'example_stage', is: false },       // 0
+    { stage_type: 'world', stage: 'example_world_stage', is: false }, // 1
+    { stage_type: 'player', stage: 'admin', is: true },               // 2
+  ])
+  .when([0], branch => branch
+    .containersWhitelist(true)
+    .containers(['net.namespace.inventory.container.ExampleCraftingContainer'])
+    .items(['minecraft:diamond_sword'])
+    .drop()
+  )
+  .when([1], branch => branch
+    .containers(['net.namespace.inventory.container.ExampleChestContainer'])
+    .rightClick().leftClick()
+    .items(['minecraft:nether_star'])
+    .blockDelete()
+  )
+```
+
+`.logicDefAnd()` + several `.when(...)` requires every branch to pass.
+
+### Verb ↔ JSON
+
+| JSON | Kube verb |
+|------|-----------|
+| `other_case: ["right_click"]` | `.rightClick()` |
+| `left_click` | `.leftClick()` |
+| `main_hand` | `.mainHand()` |
+| `off_hand` | `.offHand()` |
+| `other_case: ["all"]` | `.otherCaseAll()` |
+| `consequence: "drop"` | `.drop()` |
+| `delete` | `.delete()` |
+| `block` | `.block()` |
+| `block_drop` | `.blockDrop()` |
+| `block_delete` | `.blockDelete()` |
+| `recipe_viewer: "overlay"` | `.viewerOverlay()` |
+| `hardcore` | `.viewerHardcore()` |
+| `hide` | `.viewerHide()` |
+| `hide_item_name: true` (default) | `.hideItemName(true)` |
+| `hide_item_name: false` | `.hideItemName(false)` / `.showRealName()` |
+| `hidden_item_name` | `.hiddenItemName(Text…)` / `.hiddenItemName('lang.or.literal')` |
+| `stages_logic: "AND"` | `.logicAnd()` (default if omitted) |
+| `OR` / `DEF_OR` / `DEF_AND` | `.logicOr()` / `.logicDefOr()` / `.logicDefAnd()` |
+
+Multiple other-case verbs = union (same as a JSON list).
+
+### Tooltips (Kube)
+
+Use KubeJS `Text` / `Component` — not JSON string heuristics:
+
+```js
+.tooltip(Text.translate('another_stages.tooltip.locked_bronze'))
+.tooltip(Text.of('Requires bronze age'))
+.hideDefaultTooltips(false)
+```
+
+Optional `.tooltips(['lang.key', 'literal'])` mirrors datapack string arrays.
+
+### Arrays
+
+Wherever JSON has an array, the builder takes an array: `.stages([...])`, `.items([...])`, `.exclude([...])`, `.containers([...])`, `.tooltips([...])`.
+
+---
+
+## 2. Datapack (JSON)
 
 ### Types (all accepted)
 
@@ -60,7 +142,6 @@ Legacy folder `load/iska_utils_stage_items/` still works.
 ```json
 {
   "type": "another_stages:stage_item",
-  "overwritable": true,
   "restrictions": [
     {
       "stages_logic": "AND",
@@ -69,7 +150,7 @@ Legacy folder `load/iska_utils_stage_items/` still works.
       ],
       "containers_whitelist": false,
       "containers_list": [],
-      "other_case": ["right_click", "left_click", "main_hand", "off_hand"],
+      "other_case": ["all"],
       "items": ["minecraft:diamond_sword", "#c:tools", "@ae2"],
       "exclude": ["minecraft:wooden_sword"],
       "consequence": "block_drop",
@@ -78,7 +159,9 @@ Legacy folder `load/iska_utils_stage_items/` still works.
         "Requires bronze age"
       ],
       "hide_default_tooltips": false,
-      "rv": "overlay"
+      "hide_item_name": true,
+      "hidden_item_name": "",
+      "recipe_viewer": "overlay"
     }
   ]
 }
@@ -86,25 +169,102 @@ Legacy folder `load/iska_utils_stage_items/` still works.
 
 ### Optional fields
 
-- `tooltips` — string array (lang key or literal). Default empty.
-- `hide_default_tooltips` — if `true`, clears default item tooltip lines before appending `tooltips`.
-- `rv` (alias `viewer`) — recipe-viewer / client presentation when the rule is **active** for the local player.
+- `tooltips` — string array (lang key if dotted with no spaces, otherwise literal).
+- `hide_default_tooltips` — clear default tooltip lines before appending custom ones.
+- `hide_item_name` — default `true`. When the item stays visible (`overlay` / `hardcore`), replace the display name. Set `false` to keep the real name with lock characters.
+- `hidden_item_name` — optional custom name when hiding (lang key or literal, same rules as tooltip strings). Empty = **Unfamiliar Item** (red); 1 April **Unfamiliar Fish** + fish textures. Kube: `.hiddenItemName(Text…)` takes priority.
+- `recipe_viewer` — `overlay` (default), `hardcore`, or `hide` (no aliases).
+- `other_case: ["all"]` — expands to right/left click + main/off hand.
 
-### Recipe viewer (`rv`)
+### Recipe viewer (JEI)
 
 | Value | Behavior |
 |-------|----------|
-| `overlay` (default) | Lock icon overlay on the item (inventory + JEI) + locked tooltip |
-| `partial` | Darken + barrier overlay (generic “blocked” look) |
-| `hide` | Remove from JEI ingredient list while the rule applies |
-| `none` | No RV presentation (enforcement still runs server-side) |
+| `overlay` (default) | Item stays visible + lock overlay (`textures/stage_locked.png`, 24×24) + locked tooltip; 1 April uses `stage_fish.png` (32×32) |
+| `hardcore` | Real item model is never shown: replaced by the flat 2D lock texture (`stage_locked_hardcore`) in GUI, JEI, hand, item frames, pedestals, and other item renders (1 April: `stage_fish_hardcore`) |
+| `hide` | Removed from JEI ingredient list while the rule applies |
 
-Stages are synced to the client for overlays/hide. REI/EMI are not wired yet (JEI only when present).
+**Display name** (when `overlay` / `hardcore` and `hide_item_name` is true):
 
-### Unchanged fields
+- Custom `hidden_item_name` / `.hiddenItemName(...)` if set (no April override)
+- Else normal days: red **Unfamiliar Item**
+- Else 1 April: red **Unfamiliar Fish** with fish characters; textures `stage_fish.png` / `stage_fish_hardcore.png`
 
-`stages_logic`, `stages`, `containers_*`, `items`, `exclude`, `other_case`, `consequence`, `if` / `DEF_OR` / `DEF_AND`, mod gates — same semantics as Library stage items.
+Custom `tooltips` / component tooltips replace the default “locked until stage …” line. Stages sync to the client for overlays/hide. REI/EMI not wired yet.
+
+### Logic
+
+- `AND` — all stage conditions must match  
+- `OR` — any stage condition  
+- `DEF_OR` / `DEF_AND` — use `if[]` with `conditions` indices into `stages[]`
+
+### Items / exclude
+
+Each entry: item id, `#tag`, or `@modid`.
+
+### Consequences
+
+`drop`, `delete`, `block`, `block_drop`, `block_delete`.
+
+### DEF_OR example
+
+```json
+{
+  "type": "another_stages:stage_item",
+  "restrictions": [
+    {
+      "stages_logic": "DEF_OR",
+      "stages": [
+        { "stage_type": "player", "stage": "example_stage", "is": false },
+        { "stage_type": "world", "stage": "example_world_stage", "is": false },
+        { "stage_type": "player", "stage": "admin", "is": true }
+      ],
+      "if": [
+        {
+          "conditions": [0],
+          "containers_whitelist": true,
+          "containers_list": ["net.namespace.inventory.container.ExampleCraftingContainer"],
+          "items": ["minecraft:diamond_sword"],
+          "consequence": "drop"
+        },
+        {
+          "conditions": [1],
+          "containers_list": ["net.namespace.inventory.container.ExampleChestContainer"],
+          "other_case": ["right_click", "left_click"],
+          "items": ["minecraft:nether_star"],
+          "consequence": "block_delete"
+        }
+      ]
+    }
+  ]
+}
+```
+
+---
+
+## 3. Query bindings (exceptional)
+
+Prefer managers for pack gating. Queries are for rare script logic:
+
+```js
+if (AnotherStages.playerHasStage(player, 'bronze_age')) { /* … */ }
+if (AnotherStages.teamHasStage(player, 'team_unlock')) { /* … */ }
+if (AnotherStages.worldHasStage(player.level, 'global_event')) { /* … */ }
+if (AnotherStages.playerHasStageMatching(player, '^age_')) { /* … */ }
+```
+
+| Method | Notes |
+|--------|--------|
+| `playerHasStage(player, stage)` | Personal stages only |
+| `teamHasStage(player, stage)` | Player team stages (Library) |
+| `worldHasStage(level, stage)` | World stages |
+| `*HasStageMatching(..., regex)` | Any matching stage id |
+
+Stage CRUD stays on Library (`/iska_lib_stage …`). Manual actions: `/another_stages call_action …`.
+
+---
 
 ## Reload
 
-`/iska_lib_stage reload` or `/another_stages reload` reloads stage actions + Another Stages item restrictions.
+`/iska_lib_stage reload` or `/another_stages reload` — datapack restrictions.  
+KubeJS script reload re-runs `server_scripts` (script rules cleared then re-committed).

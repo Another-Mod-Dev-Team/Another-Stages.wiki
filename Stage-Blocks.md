@@ -2,30 +2,45 @@
 
 [← Home](Home)
 
-## KubeJS
+Lock blocks (break / look / loot) behind stages. Locked blocks can **mimic** another block for client appearance and loot.
 
-Restrictions are **declarative JSON** (`another_stages:stage_block`). Prefer `kubejs/data/<namespace>/load/another_stages_blocks/` (or any datapack writer). No block-specific KubeJS event API.
+| Feature | Since |
+|---------|--------|
+| Datapack `another_stages:stage_block` | 26.1.2 |
+| `mimic` / `unbreakable` / messages / tooltips | 26.1.2 |
+| KubeJS `AnotherStages.blocks` | 26.1.2 |
 
-Use shared stage queries:
+---
+
+## 1. KubeJS (preferred)
 
 ```js
-if (Stages.playerHasStage(player, 'bronze_age')) { /* … */ }
-if (Stages.teamHasStage(player, 'team_unlock')) { /* … */ }
+AnotherStages.blocks.restrict()
+  .id('pack:locked_ores') // optional
+  .logicAnd()
+  .stages([
+    { stage_type: 'player', stage: 'bronze_age', is: false },
+  ])
+  .blocks(['minecraft:diamond_ore', '#c:ores'])
+  .exclude(['minecraft:coal_ore'])
+  .mimic('minecraft:stone')
+  .unbreakable(true)
+  .breakMessage('another_stages.message.block_locked')
+  .tooltip(Text.of('Locked until bronze age'))
+  .hideDefaultTooltips(false)
 ```
 
-Full binding table: [Stage Items → KubeJS](Stage-Items#kubejs).
+Auto-id: `another_stages:kjs/block/<fingerprint>`.
 
-## Datapack (JSON)
+---
 
-### Type
+## 2. Datapack (JSON)
 
 | `type` | Notes |
 |--------|--------|
 | `another_stages:stage_block` | Canonical |
 
-**Recommended path:** `data/<namespace>/load/another_stages_blocks/your_file.json`
-
-### Example
+**Path:** `data/<namespace>/load/another_stages_blocks/your_file.json`
 
 ```json
 {
@@ -52,6 +67,21 @@ Full binding table: [Stage Items → KubeJS](Stage-Items#kubejs).
 - `unbreakable` — break speed 0 + cancel break when the rule applies.
 - Tick stop is best-effort / not guaranteed.
 
+JSON `tooltips` use lang-key / literal strings (Library-style). Kube prefers `.tooltip(Text…)` Components.
+
+---
+
+## 3. Queries (exceptional)
+
+```js
+if (AnotherStages.playerHasStage(player, 'bronze_age')) { /* … */ }
+if (AnotherStages.teamHasStage(player, 'team_unlock')) { /* … */ }
+```
+
+Full table: [Stage Items → Query](Stage-Items#3-query-bindings-exceptional).
+
+---
+
 ## Reload
 
-`/iska_lib_stage reload` or `/another_stages reload`
+`/iska_lib_stage reload` or `/another_stages reload` · KubeJS server script reload for script rules.

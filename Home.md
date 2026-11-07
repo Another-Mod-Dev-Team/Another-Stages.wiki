@@ -6,9 +6,14 @@ Stage gating for pack developers (items, blocks, recipes, GUIs, dimensions, and 
 
 ## Packdev docs
 
-- [Stage Items](Stage-Items) — KubeJS + datapack
-- [Stage Recipes](Stage-Recipes) — KubeJS + datapack
-- [Stage Blocks](Stage-Blocks) — KubeJS + datapack
+Prefer **KubeJS fluent managers** under `AnotherStages.items` / `.recipes` / `.blocks` / `.guis`. Datapack JSON remains fully supported. Stage **queries** are exceptional (script logic only).
+
+**Datapack tip:** bundle many rules in one JSON file (`restrictions` array) rather than one file per item.
+
+- [Stage Items](Stage-Items) — managers → datapack → queries
+- [Stage Recipes](Stage-Recipes)
+- [Stage Blocks](Stage-Blocks)
+- [Stage Guis](Stage-Guis) — menu open / force-close / slots
 
 | Version | Support Status |
 |--------|---------------|
@@ -16,6 +21,16 @@ Stage gating for pack developers (items, blocks, recipes, GUIs, dimensions, and 
 | 1.21.1 | Supported |
 | 1.20.1 | Not Supported |
 | Older Versions | Not Supported |
+
+### Feature matrix (26.1.2)
+
+| Area | Notes |
+|------|--------|
+| Items | Managers + JSON; `recipe_viewer`; `hide_item_name` / `hidden_item_name`; `other_case: ["all"]` |
+| Recipes | Managers + JSON matchers; JEI hide/overlay |
+| Blocks | Managers + JSON mimic/unbreakable |
+| Guis | Managers + JSON; close on open; slot gates |
+| Kube binding | `AnotherStages` only |
 
 ## Commands
 
