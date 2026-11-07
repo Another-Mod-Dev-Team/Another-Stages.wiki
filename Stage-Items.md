@@ -1,10 +1,50 @@
-# Stage Items — Datapack (JSON)
+# Stage Items
 
-[← Home](Home) · [KubeJS](Stage-Items-KubeJS)
+[← Home](Home)
 
 When **Another Stages** is installed it owns item gating. Library no longer applies its own item handler (avoids double-filter). Old pack files keep working.
 
-## Types (all accepted)
+## KubeJS
+
+Restrictions are still **declarative JSON** (`another_stages:stage_item`). From KubeJS write them under `kubejs/data/...` (or any datapack writer); there is no event API that mutates rules at runtime.
+
+### Query bindings
+
+With **KubeJS** present, scripts get bindings `AnotherStages` and `Stages` (same class):
+
+```js
+PlayerEvents.loggedIn(event => {
+  const player = event.player
+  if (Stages.playerHasStage(player, 'bronze_age')) {
+    player.tell('Welcome back to the bronze age')
+  }
+  if (Stages.teamHasStage(player, 'team_unlock')) {
+    // personal + team stages (Library FTB sync)
+  }
+  if (Stages.worldHasStage(player.level, 'global_event')) {
+    // …
+  }
+  // Optional regex on stage ids
+  if (Stages.playerHasStageMatching(player, '^age_')) { /* … */ }
+  if (Stages.teamHasStageMatching(player, 'quest_.*')) { /* … */ }
+  if (Stages.worldHasStageMatching(player.level, 'event_.*')) { /* … */ }
+})
+```
+
+| Method | Notes |
+|--------|--------|
+| `playerHasStage(player, stage)` | Personal stages only |
+| `teamHasStage(player, stage)` | Player team stages (Library) |
+| `worldHasStage(level, stage)` | World stages |
+| `playerHasStageMatching(player, regex)` | Any personal stage id matching regex |
+| `teamHasStageMatching(player, regex)` | Any team stage id matching regex |
+| `worldHasStageMatching(level, regex)` | Any world stage id matching regex |
+
+Stage **add/remove/list** stay on Library (`/iska_lib_stage …`). Manual `call_action` is on `/another_stages call_action …`.
+
+## Datapack (JSON)
+
+### Types (all accepted)
 
 | `type` | Notes |
 |--------|--------|
@@ -15,7 +55,7 @@ When **Another Stages** is installed it owns item gating. Library no longer appl
 **Recommended path:** `data/<namespace>/load/another_stages_items/your_file.json`  
 Legacy folder `load/iska_utils_stage_items/` still works.
 
-## Example
+### Example
 
 ```json
 {
@@ -44,11 +84,11 @@ Legacy folder `load/iska_utils_stage_items/` still works.
 }
 ```
 
-### New optional fields
+### Optional fields
 
 - `tooltips` — string array (lang key or literal). Default empty.
 - `hide_default_tooltips` — if `true`, clears default item tooltip lines before appending `tooltips`.
-- `rv` (alias `viewer`) — recipe-viewer / client presentation when the rule is **active** for the local player. See below.
+- `rv` (alias `viewer`) — recipe-viewer / client presentation when the rule is **active** for the local player.
 
 ### Recipe viewer (`rv`)
 
@@ -67,4 +107,4 @@ Stages are synced to the client for overlays/hide. REI/EMI are not wired yet (JE
 
 ## Reload
 
-`/iska_lib_stage reload` (or `/another_stages reload`) reloads stage actions + Another Stages item restrictions.
+`/iska_lib_stage reload` or `/another_stages reload` reloads stage actions + Another Stages item restrictions.

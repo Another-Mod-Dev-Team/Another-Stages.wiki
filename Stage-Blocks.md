@@ -1,8 +1,23 @@
-# Stage Blocks — Datapack (JSON)
+# Stage Blocks
 
-[← Home](Home) · [KubeJS](Stage-Blocks-KubeJS)
+[← Home](Home)
 
-## Type
+## KubeJS
+
+Restrictions are **declarative JSON** (`another_stages:stage_block`). Prefer `kubejs/data/<namespace>/load/another_stages_blocks/` (or any datapack writer). No block-specific KubeJS event API.
+
+Use shared stage queries:
+
+```js
+if (Stages.playerHasStage(player, 'bronze_age')) { /* … */ }
+if (Stages.teamHasStage(player, 'team_unlock')) { /* … */ }
+```
+
+Full binding table: [Stage Items → KubeJS](Stage-Items#kubejs).
+
+## Datapack (JSON)
+
+### Type
 
 | `type` | Notes |
 |--------|--------|
@@ -10,7 +25,7 @@
 
 **Recommended path:** `data/<namespace>/load/another_stages_blocks/your_file.json`
 
-## Example
+### Example
 
 ```json
 {
@@ -33,7 +48,7 @@
 }
 ```
 
-- `mimic` — replacement block for **client appearance** and **loot** while locked (required conceptually; default `minecraft:stone`).
+- `mimic` — replacement block for **client appearance** and **loot** while locked (default `minecraft:stone`).
 - `unbreakable` — break speed 0 + cancel break when the rule applies.
 - Tick stop is best-effort / not guaranteed.
 

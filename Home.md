@@ -6,17 +6,9 @@ Stage gating for pack developers (items, blocks, recipes, GUIs, dimensions, and 
 
 ## Packdev docs
 
-### Items
-- [KubeJS](Stage-Items-KubeJS)
-- [Datapack (JSON)](Stage-Items-Datapack)
-
-### Recipes
-- [KubeJS](Stage-Recipes-KubeJS)
-- [Datapack (JSON)](Stage-Recipes-Datapack)
-
-### Blocks
-- [KubeJS](Stage-Blocks-KubeJS)
-- [Datapack (JSON)](Stage-Blocks-Datapack)
+- [Stage Items](Stage-Items) — KubeJS + datapack
+- [Stage Recipes](Stage-Recipes) — KubeJS + datapack
+- [Stage Blocks](Stage-Blocks) — KubeJS + datapack
 
 | Version | Support Status |
 |--------|---------------|
@@ -28,4 +20,5 @@ Stage gating for pack developers (items, blocks, recipes, GUIs, dimensions, and 
 ## Commands
 
 Stage CRUD stays in Library: `/iska_lib_stage …`  
-Mirror alias (redirect): `/another_stages …`
+Another Stages mirror: `/another_stages …` (same CRUD via redirect)  
+Manual stage actions: `/another_stages call_action …` (not on Library)

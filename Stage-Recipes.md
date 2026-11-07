@@ -1,12 +1,27 @@
-# Stage Recipes — Datapack (JSON)
+# Stage Recipes
 
-[← Home](Home) · [KubeJS](Stage-Recipes-KubeJS)
+[← Home](Home)
 
 When Another Stages is installed it registers as the Library `RecipeBlockBridge` provider. Unfamily machines (Utils / Colossal / Rep AE2 Bridge) already call the bridge — no extra mixin required for those.
 
 Vanilla crafting (3×3 + inventory 2×2), furnaces, stonecutter, smithing, crafter, campfire, and recipe-book place are gated via mixins. FastWorkbench / FastFurnace have dedicated optional mixins (no bypass).
 
-## Type
+## KubeJS
+
+Restrictions are **declarative JSON** (`another_stages:stage_recipe`). Prefer writing under `kubejs/data/<namespace>/load/another_stages_recipes/` (or any datapack writer). There is no recipe-specific KubeJS event API.
+
+Use the shared stage query bindings:
+
+```js
+if (Stages.playerHasStage(player, 'bronze_age')) { /* … */ }
+if (Stages.worldHasStage(level, 'global_event')) { /* … */ }
+```
+
+Full binding table: [Stage Items → KubeJS](Stage-Items#kubejs).
+
+## Datapack (JSON)
+
+### Type
 
 | `type` | Notes |
 |--------|--------|
@@ -14,7 +29,7 @@ Vanilla crafting (3×3 + inventory 2×2), furnaces, stonecutter, smithing, craft
 
 **Recommended path:** `data/<namespace>/load/another_stages_recipes/your_file.json`
 
-## Example
+### Example
 
 ```json
 {
@@ -39,7 +54,7 @@ Matchers (any combination): `recipes` / `recipe`, `recipe_types` / `recipe_type`
 
 ### Offline owners
 
-If a rule uses **player** stages and the machine owner is offline, the recipe is **blocked** (Phase 2 policy). World/team stages still resolve via Library SavedData.
+If a rule uses **player** stages and the machine owner is offline, the recipe is **blocked**. World/team stages still resolve via Library SavedData.
 
 ## Reload
 
