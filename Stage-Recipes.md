@@ -2,16 +2,16 @@
 
 [← Home](Home)
 
-When Another Stages is installed it registers as the Library `RecipeBlockBridge` provider. Unfamily machines (Utils / Colossal / Rep AE2 Bridge) already call the bridge.
+Recipe **gating rules** are an Another Stages feature. The shared `RecipeBlockBridge` API lives in **Iskandert's Library**; when AS is installed it registers as the provider. Unfamily machines (Utils / Colossal / Rep AE2 Bridge) already call that bridge.
 
 Vanilla crafting (3×3 + inventory 2×2), furnaces, stonecutter, smithing, crafter, campfire, and recipe-book place are gated via mixins. FastWorkbench / FastFurnace have optional mixins (no bypass).
 
 | Feature | Since |
 |---------|--------|
-| Datapack `another_stages:stage_recipe` | 26.1.2 |
-| Matchers `recipes` / `recipe_types` / `inputs` / `outputs` | 26.1.2 |
-| KubeJS `AnotherStages.recipes` | 26.1.2 |
-| `recipe_viewer` (`overlay` / `hide`) + `overlay_corner` + tooltips | 26.1.2 |
+| Library `RecipeBlockBridge` API | Library (consumed by Unfamily machines) |
+| Datapack `another_stages:stage_recipe` + matchers | Another Stages 26.1.2 |
+| KubeJS `AnotherStages.recipes` | Another Stages 26.1.2 |
+| `recipe_viewer` (`overlay` / `hide`) + `overlay_corner` + tooltips | Another Stages 26.1.2 |
 
 ---
 

@@ -4,11 +4,13 @@
 
 Lock blocks (break / look / loot) behind stages. Locked blocks can **mimic** another block for client appearance and loot.
 
+Block gating is **new in Another Stages** (not a Utils → Library migrate). Stage CRUD still comes from Library.
+
 | Feature | Since |
 |---------|--------|
-| Datapack `another_stages:stage_block` | 26.1.2 |
-| `mimic` / `unbreakable` / messages / tooltips | 26.1.2 |
-| KubeJS `AnotherStages.blocks` | 26.1.2 |
+| Datapack `another_stages:stage_block` | Another Stages 26.1.2 |
+| `mimic` / `unbreakable` / messages / tooltips | Another Stages 26.1.2 |
+| KubeJS `AnotherStages.blocks` | Another Stages 26.1.2 |
 
 ---
 

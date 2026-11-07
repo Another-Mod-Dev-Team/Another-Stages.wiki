@@ -4,19 +4,26 @@
 
 Restrict items based on player, team, or world stages.
 
-When **Another Stages** is installed it owns item gating. Library no longer applies its own item handler (avoids double-filter). Old pack files keep working.
+### Heritage
+
+Same feature as the old Utils / Library wiki pages:
+
+1. **Utilities** — `iska_utils:stage_item` (recommended `load/iska_utils_stage_items/`).
+2. **Library `1.12.0.0.0+`** — alias `iska_lib:stage_item`, any `data/<ns>/load/…` path.
+3. **Another Stages** — owns gating when installed (Library skips its handler). Old packs keep working without edits.
+
+Canonical new type: `another_stages:stage_item` · recommended folder: `load/another_stages_items/`.
 
 | Feature | Since |
 |---------|--------|
-| Datapack `another_stages:stage_item` | 26.1.2 |
-| Legacy types `iska_utils` / `iska_lib` | 26.1.2 |
-| `exclude` | 26.1.2 |
-| `tooltips` / `hide_default_tooltips` | 26.1.2 |
-| `recipe_viewer` (`overlay` / `hardcore` / `hide`) | 26.1.2 |
-| `hide_item_name` / `hidden_item_name` (Unfamiliar or custom) | 26.1.2 |
-| `other_case: ["all"]` | 26.1.2 |
-| KubeJS fluent managers (`AnotherStages.items`) | 26.1.2 |
-| DEF_OR / DEF_AND + `.when` | 26.1.2 |
+| Core JSON gating (`stages`, `items`, `exclude`, containers, `other_case`, consequences, DEF_*) | Utilities → Library (see old wiki); still valid |
+| Types `iska_utils:stage_item` / `iska_lib:stage_item` | Pre-AS (legacy, still accepted) |
+| Datapack `another_stages:stage_item` | Another Stages 26.1.2 |
+| KubeJS fluent managers (`AnotherStages.items`) | Another Stages 26.1.2 |
+| `tooltips` / `hide_default_tooltips` | Another Stages 26.1.2 |
+| `recipe_viewer` (`overlay` / `hardcore` / `hide`) | Another Stages 26.1.2 |
+| `hide_item_name` / `hidden_item_name` (Unfamiliar or custom) | Another Stages 26.1.2 |
+| `other_case: ["all"]` shorthand | Another Stages 26.1.2 |
 
 `overwritable` is obsolete and ignored if present.
 

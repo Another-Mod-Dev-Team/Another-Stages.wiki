@@ -4,6 +4,8 @@
 
 Block opening machine / chest / merchant menus by stage, force-close when stages change, and optionally gate slots.
 
+GUI gating is **new in Another Stages** (not migrated from Utils / Library). Stage CRUD still comes from Library.
+
 `PlayerContainerEvent.Open` is not cancellable: **block open** and **force close** use the same `closeContainer()` path.
 
 ---
