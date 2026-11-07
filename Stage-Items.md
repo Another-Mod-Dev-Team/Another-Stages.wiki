@@ -6,18 +6,19 @@ Restrict items based on player, team, or world stages.
 
 ### Heritage
 
-Same feature as the old Utils / Library wiki pages:
+Same feature as the old Utils / Library wiki ([Stage-Items](https://github.com/unfamily/iskandert_utilities/wiki/Stage-Items)):
 
-1. **Utilities** — `iska_utils:stage_item` (recommended `load/iska_utils_stage_items/`).
-2. **Library `1.12.0.0.0+`** — alias `iska_lib:stage_item`, any `data/<ns>/load/…` path.
+1. **Utilities** — `iska_utils:stage_item` (any `load/**`; recommended `load/iska_utils_stage_items/`).
+2. **Library `1.12.0.0.0+`** — alias `iska_lib:stage_item`.
 3. **Another Stages** — owns gating when installed (Library skips its handler). Old packs keep working without edits.
 
-Canonical new type: `another_stages:stage_item` · recommended folder: `load/another_stages_items/`.
+Canonical new type: `another_stages:stage_item`. **Path:** any `data/<ns>/load/**/*.json` with matching `type` (subfolders are conventions only).
 
 | Feature | Since |
 |---------|--------|
-| Core JSON gating (`stages`, `items`, `exclude`, containers, `other_case`, consequences, DEF_*) | Utilities → Library (see old wiki); still valid |
+| Core JSON gating (`stages`, `items`, `exclude`, containers, `other_case`, consequences, DEF_*) | Utilities → Library (see [old wiki](https://github.com/unfamily/iskandert_utilities/wiki/Stage-Items)); still valid; **moved to Another Stages** when AS is installed |
 | Types `iska_utils:stage_item` / `iska_lib:stage_item` | Pre-AS (legacy, still accepted) |
+| Mod conditions on load JSON | Utilities **3.5.0.0.0+** (still valid); owned by AS when installed |
 | Datapack `another_stages:stage_item` | Another Stages 26.1.2 |
 | KubeJS fluent managers (`AnotherStages.items`) | Another Stages 26.1.2 |
 | `tooltips` / `hide_default_tooltips` | Another Stages 26.1.2 |
@@ -52,7 +53,7 @@ AnotherStages.items.restrict()
   .hideDefaultTooltips(false)
   .viewerOverlay() // or .viewerHardcore() / .viewerHide()
   .hideItemName(true) // default: Unfamiliar Item (red); false = real name + lock chars
-  .hiddenItemName(Text.translate('pack.custom.locked_name')) // optional custom; or string lang/literal
+  .hiddenItemName(Text.translate('pack.custom.locked_name')) // optional custom name
 ```
 
 Prefer **bundled** datapack files (one JSON, many `restrictions`) when not using Kube.
@@ -141,8 +142,7 @@ Wherever JSON has an array, the builder takes an array: `.stages([...])`, `.item
 | `iska_utils:stage_item` | Legacy |
 | `iska_lib:stage_item` | Legacy |
 
-**Recommended path:** `data/<namespace>/load/another_stages_items/your_file.json`  
-Legacy folder `load/iska_utils_stage_items/` still works.
+**Path:** any `data/<namespace>/load/**/*.json` with a matching `type` (recommended `another_stages_items/` or legacy `iska_utils_stage_items/` — conventions only).
 
 ### Example
 
@@ -179,7 +179,7 @@ Legacy folder `load/iska_utils_stage_items/` still works.
 - `tooltips` — string array (lang key if dotted with no spaces, otherwise literal).
 - `hide_default_tooltips` — clear default tooltip lines before appending custom ones.
 - `hide_item_name` — default `true`. When the item stays visible (`overlay` / `hardcore`), replace the display name. Set `false` to keep the real name with lock characters.
-- `hidden_item_name` — optional custom name when hiding (lang key or literal, same rules as tooltip strings). Empty = **Unfamiliar Item** (red); 1 April **Unfamiliar Fish** + fish textures. Kube: `.hiddenItemName(Text…)` takes priority.
+- `hidden_item_name` — optional custom name when hiding (lang key or literal, same rules as tooltip strings). Empty = red **Unfamiliar Item**. Kube: `.hiddenItemName(Text…)` takes priority.
 - `recipe_viewer` — `overlay` (default), `hardcore`, or `hide` (no aliases).
 - `other_case: ["all"]` — expands to right/left click + main/off hand.
 
@@ -187,15 +187,14 @@ Legacy folder `load/iska_utils_stage_items/` still works.
 
 | Value | Behavior |
 |-------|----------|
-| `overlay` (default) | Item stays visible + lock overlay (`textures/stage_locked.png`, 24×24) + locked tooltip; 1 April uses `stage_fish.png` (32×32) |
-| `hardcore` | Real item model is never shown: replaced by the flat 2D lock texture (`stage_locked_hardcore`) in GUI, JEI, hand, item frames, pedestals, and other item renders (1 April: `stage_fish_hardcore`) |
+| `overlay` (default) | Item stays visible + lock overlay (`textures/stage_locking/stage_locked.png`, 24×24) + locked tooltip |
+| `hardcore` | Real item model is never shown: replaced by the flat 2D lock (`textures/stage_locking/stage_locked_hardcore.png`) in GUI, JEI, hand, item frames, pedestals |
 | `hide` | Removed from JEI ingredient list while the rule applies |
 
 **Display name** (when `overlay` / `hardcore` and `hide_item_name` is true):
 
-- Custom `hidden_item_name` / `.hiddenItemName(...)` if set (no April override)
-- Else normal days: red **Unfamiliar Item**
-- Else 1 April: red **Unfamiliar Fish** with fish characters; textures `stage_fish.png` / `stage_fish_hardcore.png`
+- Custom `hidden_item_name` / `.hiddenItemName(...)` if set
+- Else red **Unfamiliar Item**
 
 Custom `tooltips` / component tooltips replace the default “locked until stage …” line. Stages sync to the client for overlays/hide. REI/EMI not wired yet.
 
@@ -207,7 +206,7 @@ Custom `tooltips` / component tooltips replace the default “locked until stage
 
 ### Items / exclude
 
-Each entry: item id, `#tag`, or `@modid`.
+Each entry: item id, `#tag`, `@modid`, or `regex:<javaPattern>` (`Pattern.find()` on full item id; invalid pattern = no hit).
 
 ### Consequences
 
@@ -273,5 +272,7 @@ Stage CRUD stays on Library (`/iska_lib_stage …`). Manual actions: `/another_s
 
 ## Reload
 
-`/iska_lib_stage reload` or `/another_stages reload` — datapack restrictions.  
+- `/iska_lib_dev reload` — Utils quick reload **and** AS stage JSON + Kube soft-reload
+- `/iska_lib_stage reload` or `/another_stages reload` — datapack restrictions
+- `/reload` — full datapack reload  
 KubeJS script reload re-runs `server_scripts` (script rules cleared then re-committed).

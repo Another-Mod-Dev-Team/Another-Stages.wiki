@@ -51,7 +51,7 @@ Villager trades: include `net.minecraft.world.inventory.MerchantMenu` and/or `mi
 |--------|--------|
 | `another_stages:stage_gui` | Canonical |
 
-**Path:** `data/<namespace>/load/another_stages_guis/your_file.json`  
+**Path:** any `data/<namespace>/load/**/*.json` with matching `type` (recommended `another_stages_guis/` optional).
 Prefer **bundling**: one file, many entries in `restrictions`.
 
 ```json
@@ -77,14 +77,14 @@ Prefer **bundling**: one file, many entries in `restrictions`.
 
 ### Fields
 
-- `menus` — FQCN of `AbstractContainerMenu` (same idea as stage_item `containers_list`).
+- `menus` — FQCN of `AbstractContainerMenu` (same idea as stage_item `containers_list`); also `regex:` / `@mod` via string match on the class name.
 - `menu_types` — `MenuType` registry ids.
 - `block_open` — default `true`; close immediately on open when the rule applies.
 - `message` — lang key (dotted, no spaces) or literal.
 - `blocked_slots` — slot indices that reject clicks (mixin `gui_slots`, config-gated).
-- `blocked_items` — id / `#tag` / `@mod` not placeable in the menu content.
+- `blocked_items` — id / `#tag` / `@mod` / `regex:` not placeable in the menu content.
 - `max_slots` — soft cap on non-player filled slots; excess dropped to the player (`0` = off).
 
 Matching: if both `menus` and `menu_types` are set, either may match. At least one list must be non-empty.
 
-Reload: world start, `/reload`, `/another_stages reload`, `/iska_lib_stage reload`.
+Reload: world start, `/iska_lib_dev reload` (with AS), `/reload`, `/another_stages reload`, `/iska_lib_stage reload`.

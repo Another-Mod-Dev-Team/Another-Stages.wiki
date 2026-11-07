@@ -23,7 +23,7 @@ AnotherStages.blocks.restrict()
   .stages([
     { stage_type: 'player', stage: 'bronze_age', is: false },
   ])
-  .blocks(['minecraft:diamond_ore', '#c:ores'])
+  .blocks(['minecraft:diamond_ore', '#c:ores']) // also @modid / regex:pattern
   .exclude(['minecraft:coal_ore'])
   .mimic('minecraft:stone')
   .unbreakable(true)
@@ -42,7 +42,7 @@ Auto-id: `another_stages:kjs/block/<fingerprint>`.
 |--------|--------|
 | `another_stages:stage_block` | Canonical |
 
-**Path:** `data/<namespace>/load/another_stages_blocks/your_file.json`
+**Path:** any `data/<namespace>/load/**/*.json` with matching `type` (recommended `another_stages_blocks/` optional).
 
 ```json
 {
@@ -65,6 +65,7 @@ Auto-id: `another_stages:kjs/block/<fingerprint>`.
 }
 ```
 
+- `blocks` / `exclude` — block id, `#tag`, `@modid`, or `regex:<javaPattern>` (`Pattern.find()` on full block id).
 - `mimic` — replacement block for **client appearance** and **loot** while locked (default `minecraft:stone`).
 - `unbreakable` — break speed 0 + cancel break when the rule applies.
 - Tick stop is best-effort / not guaranteed.
@@ -86,4 +87,6 @@ Full table: [Stage Items → Query](Stage-Items#3-query-bindings-exceptional).
 
 ## Reload
 
-`/iska_lib_stage reload` or `/another_stages reload` · KubeJS server script reload for script rules.
+- `/iska_lib_dev reload` — Utils quick reload **and** AS stage JSON + Kube soft-reload
+- `/iska_lib_stage reload` or `/another_stages reload` · KubeJS server script reload for script rules
+- `/reload` — full datapack reload
