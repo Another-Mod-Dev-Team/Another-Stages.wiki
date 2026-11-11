@@ -27,7 +27,7 @@ Prefer **KubeJS** `AnotherStagesEvents.restrictions(e => { e.items… / e.recipe
 
 - [Stage Runtime](Stage-Runtime) — `stageChanged`, mutators, `registerStage`, `call_action` §cJSON ONLY§r
 - [Stage Items](Stage-Items) — managers → datapack → queries (migrated from Utils / Library)
-- [Stage Recipes](Stage-Recipes) — includes [supported mods (recipe lock)](Stage-Recipes#supported-mods-recipe-lock)
+- [Stage Recipes](Stage-Recipes) — includes [compatibility list](Stage-Recipes#compatibility-list)
 - [Stage Blocks](Stage-Blocks)
 - [Stage Guis](Stage-Guis) — menu open / force-close / slots
 - [Stage Generator](Stage-Generator) — in-game Menu (`/another_stages edit`) → fixed JSON/Kube files (+ known stages catalog)

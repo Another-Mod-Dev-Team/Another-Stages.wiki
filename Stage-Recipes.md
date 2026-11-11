@@ -1,6 +1,6 @@
 # Stage Recipes
 
-[← Home](Home) · [Supported mods ↓](#supported-mods-recipe-lock)
+[← Home](Home) · [Compatibility list ↓](#compatibility-list)
 
 ## What this system does
 
@@ -18,7 +18,7 @@ Entry points for packdevs:
 
 Library exposes `RecipeBlockBridge`; Another Stages registers as the provider when installed.
 
-**Vanilla is fully supported** (see [Supported mods](#supported-mods-recipe-lock)). Mod coverage grows over time.
+**Vanilla is fully supported** (see [Compatibility list](#compatibility-list)). Mod coverage grows over time.
 
 | Feature                                                   | Since                                   |
 | --------------------------------------------------------- | --------------------------------------- |
@@ -120,7 +120,7 @@ If `.id(...)` is omitted → auto-id `another_stages:kjs/recipe/<fingerprint>` (
 | `.tooltips([...])` | `tooltips` | empty | Replaces string tooltip list. Each string is a **lang key** (dotted, no spaces → translated) **or** a **literal** (not translated). Non-empty custom tips replace the default “Recipe locked until stage …” line. |
 | `.hideDefaultTooltips(bool)` | `hide_default_tooltips` | `false` | `true` = clear JEI’s own recipe tooltips before AS tips are applied. |
 
-[Supported mods (recipe lock) ↓](#supported-mods-recipe-lock)
+[Compatibility list ↓](#compatibility-list)
 
 ---
 
@@ -182,17 +182,34 @@ Optional load gates from Library (`mod` / mod conditions on the restriction obje
 
 Craft/process enforcement is **always server-side** when the rule applies. REI/EMI are not wired yet.
 
-**JEI tips:** listing only `minecraft:smelting` does not lock blasting/smoking — add those types too if needed. Prefer `recipes: ["mod:exact_id"]` for mod JEI wrappers that do not expose a clean `RecipeHolder`.
+**Recipe viewer (JEI / EMI / REI):** listing only `minecraft:smelting` does not lock blasting/smoking — add those types too if needed. Prefer `recipes: ["mod:exact_id"]` for mod viewer wrappers that do not expose a clean `RecipeHolder`. AS ships plugins for JEI, EMI, and REI; on **26.1.2** EMI has no official build yet (unofficial jars may exist and are untested) — treat EMI coverage as best-effort until an official port.
+
+**Utils JEI wrappers (Ancient Tablet / Factory):** JEI shows custom records (`AncientTabletJeiRecipe` / `FactoryJeiRecipe`), not always a live `RecipeHolder`. AS resolves the holder from the integrated server RecipeManager when available (SP/dev), and otherwise probes wrapper `inputs()` / `outputs()` plus a soft type map (`iska_utils:ancient_tab` / `iska_utils:factory`). So `recipe_types`, `outputs`, and `inputs` work in JEI for those categories — not only exact `recipes: []`. Pattern Crafter already uses vanilla `RecipeHolder` crafting ids.
 
 ### Machines / no owner
 
+- **Accept / no-consume (contract):** when a process is stage-locked, machines still **accept** matching resources into slots/tanks; they **do not consume**, craft, or advance progress. Do not reject inserts solely because the stage is missing.
+- **Selection UI stays visible:** if a machine has a picker (e.g. Factory colour/output select), locked options **remain listed**; the stage gate runs on process only (not by emptying the choice list).
 - **Crafting-like menus:** gate uses the **player**.
 - **Autocrafters that reuse vanilla crafting recipes** (Utils Improved Pattern Crafter, vanilla crafter, and other modded autocrafters that resolve the same `minecraft:…` crafting recipe ids via `RecipeBlockBridge` / craft gates): locking those **vanilla crafting** recipes is enough — they inherit the lock. You do **not** need a separate restriction that targets the machine’s own menu/mod id. The same rule applies to future autocrafter integrations that call the bridge with the vanilla recipe id.
 - **Furnace / campfire / crafter / many mod machines:** gate must **stop the recipe from starting**. FastFurnace is covered by a dedicated mixin when present (re-evaluates after unlock without requiring the input stack to change). FastWorkbench clears the client result via FW `RecipePayload` when locked.
+- **Matter Foundry (Replication AE2 Bridge):** when inputs match a recipe that is only stage-blocked, the Foundry **keeps re-scanning** after unlock — you do **not** need to move items in/out of the slots for craft to resume. (Latching `recipeChecked` on stage-only misses was a Bridge bug; fixed in current Bridge jars.)
 - **Claimed furnace (MachineOwners):** vanilla furnace gate passes the block entity so a placed/claimed owner is used when present.
 - **No owner:** still evaluate stage rules. Library `RecipeBlockBridge` with `ownerUuid == null` **delegates to providers** (AS decides). World stages unlock normally. Player-scoped **conditions** without an online owner resolve as “missing stage” (`has = false`) — with typical `is: false` that keeps the lock. Mixed AND rules (world + player) evaluate each condition; a satisfied world unlock can make the whole rule stop applying.
 - **Player-scoped fail-close** applies to the player condition itself, not as a blanket “any rule that mentions player is always active” when other conditions would already fail the AND/OR.
 
+### Inputs / outputs matchers (RecipeIoProbe)
+
+`inputs` / `outputs` no longer rely only on vanilla `display()` / `placementInfo()`. AS probes the recipe object (display first, then ingredients/results — Kube-like) so custom types such as `rep_ae2_bridge:matter_foundry`, `iska_utils:factory`, and `iska_utils:ancient_tab` can match I/O even when `NOT_PLACEABLE`. Prefer exact `recipes: ["mod:path_N"]` or `recipe_types` when possible; child ids after Library bundle split use `_0`, `_1`, …
+
+### Utils: AS `stage_recipe` vs JSON `stages`
+
+| Path | Use |
+|------|-----|
+| **AS `stage_recipe`** via `RecipeBlockBridge` | Pattern Crafter (vanilla crafting ids), Factory craft tick, Ancient Table/Tablet craft, pack-wide lock |
+| **Utils JSON `stages` / `stages_logic` / `mods`** (`SuspiciousDeliveryStageHost`) | Built-in per-entry gates on Factory source/select, Ancient Tab entries, Suspicious Delivery, Arcane Dictionary, Auto Shop — works **without** AS |
+
+Shop / Suspicious Delivery / Arcane are **not** recipe-lock targets for AS; keep their JSON stages. Vanilla Utils recipes under `data/**/recipe/**` use normal AS matchers.
 ### Offline owners
 
 Player stages + owner offline → **blocked** (no online player → player condition `has = false`). World/team stages still resolve via Library SavedData.
@@ -203,10 +220,10 @@ Team stage **data** is owned by IskaLib (`TeamStageData` / `iska_utils_team_stag
 
 ### Action-bar feedback (optional)
 
-Default: **silent** (GUI/JEI already show the lock).  
+Default: **silent** (GUI / recipe viewer already show the lock).  
 Config `feedback.recipe_blocked_actionbar` (`false` by default): if `true`, online owner gets an action-bar message when a gate fires **and** they have no container menu open (~3s cooldown). Skipped while a GUI is open.
 
-[Supported mods (recipe lock) ↓](#supported-mods-recipe-lock)
+[Compatibility list ↓](#compatibility-list)
 
 ---
 
@@ -237,29 +254,22 @@ Full query table: [Stage Items → Query](Stage-Items#3-query-bindings-exception
 
 ---
 
-## Supported mods (recipe lock)
+## Compatibility list
 
-Packs/mods whose **craft/process** Another Stages can gate. Update this table when a new integration lands.
+Packs/mods whose **craft/process** Another Stages can gate. Update this table when a new integration lands. **Since** = first Another Stages version that supports it.
 
 **Vanilla (`minecraft`) is always full support.** Unfamily mods that call Library `RecipeBlockBridge` are gated without an AS mixin.
 
-More mods will be added over time. **Priority goes to requests opened as [GitHub issues](https://github.com/unfamily/Another-Stages/issues)** (see also the [project README](https://github.com/unfamily/Another-Stages#docs)).
+More mods will be added over time. **Priority goes to requests opened as [GitHub issues](https://github.com/unfamily/Another-Stages/issues)**.
 
-### Vanilla + Unfamily
+| Mod ID | Display name | How | Since |
+|--------|--------------|-----|-------|
+| `minecraft` | Minecraft (Vanilla) | Mixins | 0.1.0.0.0 |
+| `iska_utils` | Iskandert's Utilities | `RecipeBlockBridge` | 0.1.0.0.0 |
+| `colossal_reactors` | Colossal Reactors | `RecipeBlockBridge` | 0.1.0.0.0 |
+| `rep_ae2_bridge` | Replication AE2 Bridge | `RecipeBlockBridge` | 0.1.0.0.0 |
+| `fastbench` | FastWorkbench (Shadows of Fire) | Mixin | 0.1.0.0.0 |
+| `fastfurnace` | FastFurnace (Shadows of Fire) | Mixin | 0.1.0.0.0 |
+| `polymorph_plus` | Polymorph+ (Aminoquiz fork) | Mixin | 0.1.0.0.0 |
 
-| Mod ID | Display name | How | Coverage |
-|--------|--------------|-----|----------|
-| `minecraft` | Minecraft (Vanilla) | Mixins | **Full** — crafting (3×3 + inventory 2×2), smelting, blasting, smoking, campfire cooking, stonecutter, smithing, crafter, recipe-book place. Vanilla **crafting** locks also cover autocrafters that reuse those recipe ids (see notes). |
-| `iska_utils` | Iskandert's Utilities | `RecipeBlockBridge` | Factory; Ancient Tablet / Table craft paths. **Improved Pattern Crafter:** inherits locked **vanilla crafting** recipes — no machine-specific stage_recipe needed when the craft id is already gated. |
-| `colossal_reactors` | Colossal Reactors | `RecipeBlockBridge` | Melter / fuel / coolant / related indexed recipes |
-| `rep_ae2_bridge` | Replication AE2 Bridge | `RecipeBlockBridge` | Matter Foundry (and bridge machines that call the bridge) |
-
-### Compat / third-party
-
-| Mod ID | Display name | How | Coverage |
-|--------|--------------|-----|----------|
-| `fastbench` | FastWorkbench (Shadows of Fire) | Mixin | Crafting bench (no bypass when mixin on) |
-| `fastfurnace` | FastFurnace (Shadows of Fire) | Mixin wrap of `getRecipe` | Furnace family (vanilla furnace CachedCheck mixin skipped when FastFurnace is present) |
-| `polymorph_plus` | Polymorph+ (Aminoquiz fork) | Mixin on `AbstractRecipeData` | Filters stage-locked alternatives from conflict UI / auto-select; refuses locked `selectRecipe`. **26.1.2:** use Polymorph+ (`polymorph_plus`), not upstream Polymorph. |
-
-**Notes:** JEI / EMI / REI overlay/hide follows the same rules when the recipe id resolves (viewer-only ≠ craft lock). Modded **autocrafters** that run vanilla crafting recipes through the same recipe id + bridge/gates are covered by the vanilla crafting lock — do not assume you must list the autocrafter mod separately. New autocrafter integrations should keep that contract.
+JEI / EMI / REI overlay/hide follows the same stage rules when the recipe id resolves (viewer-only ≠ craft lock). Vanilla crafting categories resolve via `RecipeHolder` (full overlay/hide). Custom Utils categories (Factory, Ancient Tablet) resolve via holder lookup (SP) or wrapper I/O / soft `recipe_types` (see JEI detail above). Matter Foundry (`rep_ae2_bridge:matter_foundry`): use child ids `rep_ae2_bridge:matter_foundry_recipes_N` or `recipe_types`; I/O via RecipeIoProbe; craft gate in Bridge; after stage unlock the Foundry re-scans without touching slots. Factory→machine “copy recipe” transfer is Pattern-Crafter-only today (no full Factory transfer handler). EMI on 26.1.2: no official build; AS EMI plugin is present but not guaranteed on unofficial jars.
