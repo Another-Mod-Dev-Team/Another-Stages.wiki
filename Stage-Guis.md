@@ -12,36 +12,57 @@ GUI gating is **new in Another Stages** (not migrated from Utils / Library). Sta
 
 ## 1. KubeJS (preferred)
 
+Prefer **`AnotherStagesEvents.restrictions`**. Legacy `AnotherStages.guis.restrict()…` still works. Queries stay on `AnotherStages.*HasStage`.
+
 ```js
-AnotherStages.guis.restrict()
-  .id('pack:no_chest_early') // optional
-  .logicAnd()
-  .stages([
-    { stage_type: 'player', stage: 'bronze_age', is: false },
-  ])
-  .menus(['net.minecraft.world.inventory.ChestMenu'])
-  .menuTypes(['minecraft:generic_9x3', 'minecraft:merchant'])
-  .blockOpen(true) // default
-  .message('another_stages.tooltip.need_bronze') // lang key or literal
-  // Slot limits (menu stays open only if blockOpen(false)):
-  .blockedSlots([0, 1, 2])
-  .blockedItems(['minecraft:diamond', '#c:ores'])
-  .maxSlots(9)
+AnotherStagesEvents.restrictions(event => {
+  event.guis.restrict()
+    .id('pack:no_chest_early') // optional
+    .logicAnd()
+    .stages([
+      { stage_type: 'player', stage: 'bronze_age', is: false },
+    ])
+    .menus(['net.minecraft.world.inventory.ChestMenu'])
+    .menuTypes(['minecraft:generic_9x3', 'minecraft:merchant'])
+    .blockOpen(true) // default
+    .message(true) // inherit default lang key message.another_stages.gui_blocked
+    // .message('message.another_stages.gui_blocked') // lang key (translated)
+    // .message('This menu is locked') // literal (not translated)
+    // .message(Text.translate('pack.msg.gui_locked')) // formatted Text
+    // Slot limits (menu stays open only if blockOpen(false)):
+    .blockedSlots([0, 1, 2])
+    .blockedItems(['minecraft:diamond', '#c:ores'])
+    .maxSlots(9)
+})
 ```
 
 Auto-id: `another_stages:kjs/gui/<fingerprint>`.
 
 Villager trades: include `net.minecraft.world.inventory.MerchantMenu` and/or `minecraft:merchant` — no separate trade system.
 
-| JSON | Kube |
-|------|------|
-| `menus` | `.menus([...])` |
-| `menu_types` | `.menuTypes([...])` |
-| `block_open` | `.blockOpen(bool)` |
-| `message` | `.message(...)` |
-| `blocked_slots` | `.blockedSlots([...])` |
-| `blocked_items` | `.blockedItems([...])` |
-| `max_slots` | `.maxSlots(n)` |
+### Feedback `message` (Kube + JSON)
+
+Always **lang key** (traducibile) **or** **literal string** (non traducibile). Prefer Kube `Text.translate` / `Text.of` for formatting.
+
+| Call / JSON | Effect |
+|-------------|--------|
+| omitted / blank string | Default lang key `message.another_stages.gui_blocked` |
+| `.message(true)` | Same default lang key |
+| `.message('message.another_stages.gui_blocked')` | Lang key — dotted, no spaces → translated |
+| `.message('This menu is locked')` | Literal — shown as-is, **not** translated |
+| `.message(Text…)` | Formatted `Component` (priority over string) |
+
+JSON `message` is string-only (same lang-key vs literal heuristic).
+
+| Kube | JSON | Default | What it does |
+|------|------|---------|--------------|
+| `.menus([...])` | `menus` / `menu` | empty | FQCN matchers for `AbstractContainerMenu`. |
+| `.menuTypes([...])` | `menu_types` / `menu_type` | empty | `MenuType` registry ids. |
+| `.blockOpen(bool)` | `block_open` | `true` | Close immediately on open when the rule applies. |
+| `.message(true\|false\|string\|Text)` | `message` | `message.another_stages.gui_blocked` when blank/omitted | Action-bar when blocked/closed. Lang key **or** literal; Kube `Text` for full formatting. |
+| `.blockedSlots([...])` | `blocked_slots` | empty | Slot indices that reject clicks. |
+| `.blockedItems([...])` | `blocked_items` | empty | Items not placeable in the menu content. |
+| `.maxSlots(n)` | `max_slots` | `0` (off) | Soft cap on non-player filled slots. |
 
 ---
 
@@ -80,7 +101,7 @@ Prefer **bundling**: one file, many entries in `restrictions`.
 - `menus` — FQCN of `AbstractContainerMenu` (same idea as stage_item `containers_list`); also `regex:` / `@mod` via string match on the class name.
 - `menu_types` — `MenuType` registry ids.
 - `block_open` — default `true`; close immediately on open when the rule applies.
-- `message` — lang key (dotted, no spaces) or literal.
+- `message` — **lang key** (dotted, no spaces → translated) **or** **literal** (not translated). Omitted/blank → `message.another_stages.gui_blocked`. Kube may use `Text` instead of a string.
 - `blocked_slots` — slot indices that reject clicks (mixin `gui_slots`, config-gated).
 - `blocked_items` — id / `#tag` / `@mod` / `regex:` not placeable in the menu content.
 - `max_slots` — soft cap on non-player filled slots; excess dropped to the player (`0` = off).
