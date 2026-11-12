@@ -16,6 +16,7 @@ Block gating is **new in Another Stages** (not a Utils → Library migrate). Sta
 | `camouflage` (visual vs loot-only) | Another Stages 0.1.0.0.0 |
 | Jade disguise | Another Stages 0.1.0.0.0 |
 | `stop_tick` (DANGEROUS / best-effort) | Another Stages 0.1.0.0.0 |
+| `mimic_mining` / `.disableMimicMining()` | Another Stages 0.1.0.0.0 (1.21.1 + 26) |
 
 ---
 
@@ -35,6 +36,7 @@ AnotherStagesEvents.restrictions(event => {
     .exclude(['minecraft:coal_ore'])
     .mimic('minecraft:stone')
     .camouflage(true) // default; false = keep real look, still swap loot
+    // .disableMimicMining() // default on: dig/harvest as mimic; call to keep real-block mining
     .unbreakable(true)
     // .stopTick(true) // DANGEROUS: freeze BE + scheduled + random ticks (prefer world stages)
     .breakMessage(true) // opt-in default lang key (omitted = silent)
@@ -88,6 +90,7 @@ JSON string channel uses the same lang-key vs literal heuristic. Prefer Kube `Te
       "exclude": ["minecraft:coal_ore"],
       "mimic": "minecraft:stone",
       "camouflage": true,
+      "mimic_mining": true,
       "unbreakable": true,
       "break_message": "message.another_stages.block_locked",
       "tooltips": ["Locked until bronze age"],
@@ -105,9 +108,10 @@ JSON string channel uses the same lang-key vs literal heuristic. Prefer Kube `Te
 | `.stages([...])` | `stages` | empty (= always apply if matchers hit) | `{ stage_type, stage, is }`. `is` default `false` = lock while stage **missing**. |
 | `.blocks([...])` | `blocks` / `block` | empty | Matchers: block id, `#tag`, `@modid`, `regex:<pattern>`. |
 | `.exclude([...])` | `exclude` | empty | Never lock these blocks for this rule. |
-| `.mimic('id')` | `mimic` | `minecraft:stone` | Loot replacement always; client mesh only if `camouflage` is true. |
+| `.mimic('id')` | `mimic` | `minecraft:stone` | Loot replacement always; client mesh only if `camouflage` is true. Dig/harvest when `mimic_mining` is on. |
 | `.camouflage(bool)` | `camouflage` | `true` | See **camouflage** below. |
-| `.unbreakable(bool)` | `unbreakable` | `false` | Break speed 0 + cancel break while the rule applies. |
+| `.disableMimicMining()` / `.mimicMining(bool)` | `mimic_mining` | `true` | See **mimic_mining** below. Prefer `.disableMimicMining()` to opt out. |
+| `.unbreakable(bool)` | `unbreakable` | `false` | Break speed 0 + cancel break while the rule applies. Wins over `mimic_mining`. |
 | `.stopTick(bool)` | `stop_tick` | `false` | **DANGEROUS** — see detail below. |
 | `.breakMessage(true\|false\|string\|Text)` | `break_message` | **silent** (omit / `""`); `true` → lang default | Action-bar on break attempt. Lang key **or** literal; Kube `Text` preferred for formatting. |
 | `.interactMessage(true\|false\|string\|Text)` | `interact_message` | silent | Same string/`Text` rules as break (reserved interact feedback). |
@@ -119,12 +123,23 @@ JSON string channel uses the same lang-key vs literal heuristic. Prefer Kube `Te
 
 | | |
 |--|--|
-| **What it does** | While the rule applies: **loot** uses this block’s drops. If `camouflage` is true, client also draws this block’s mesh. |
+| **What it does** | While the rule applies: **loot** and **block XP** use this block’s drops/`getExpDrop` (via `BlockDropsEvent.setDroppedExperience`). If `camouflage` is true, client also draws this block’s mesh. If `mimic_mining` is true, dig speed / harvest also use this block. |
 | **Default** | `minecraft:stone` |
 | **Accepted values** | Block registry id string |
 | **How it combines** | Per active rule; first matching rule wins for that block |
-| **Side effects** | Loot is **server-side**. Visuals (when camouflage on): NeoForge 26.1 hides the real mesh (`RenderShape.INVISIBLE`) and injects mimic geometry via `AddSectionGeometryEvent`. Break-crack overlay uses the mimic model. Chunks rebuild when stages sync. Jade shows the mimic when camouflage is on. |
-| **What it does *not* do** | Does **not** change collision, hitbox, outline, or server block state. With `camouflage: false` it does **not** hide the real look. Config `mixins.block_appearance` gates the client mixins. With `unbreakable: true` break speed is 0, so cracks may never advance. |
+| **Side effects** | Loot + XP are **server-side** (`BlockDropsEvent`). Ore mimicking stone drops stone loot and **0 XP**. Visuals (when camouflage on): hides the real mesh (`RenderShape.INVISIBLE`) and injects mimic geometry via `AddSectionGeometryEvent`. Break-crack overlay, hit sparks, and destroy-burst particles use the mimic model (1.21.1 + 26). Chunks rebuild when stages sync. Jade shows the mimic when camouflage is on. |
+| **What it does *not* do** | Does **not** change collision, hitbox, outline, or server block state. With `camouflage: false` it does **not** hide the real look. Config `mixins.block_appearance` gates the client mixins. With `unbreakable: true` break speed is 0, so cracks may never advance. Does **not** rewrite XP from other sources (mob farms, bottles, etc.). |
+
+### `mimic_mining` / `.disableMimicMining()` (detail)
+
+| | |
+|--|--|
+| **What it does** | While the rule applies and `unbreakable` is false: **break speed** (`PlayerEvent.BreakSpeed`) and **harvest/tool** (`PlayerEvent.HarvestCheck`) use the `mimic` block instead of the real block. Example: diamond ore mimicking stone breaks like stone (hand / wood pick). |
+| **Default** | `true` (omit / absent = on). |
+| **Accepted values** | JSON boolean. Kube: `.disableMimicMining()` sets false; `.mimicMining(bool)` also accepted. |
+| **How it combines** | Independent of `camouflage` (visual-only). **`unbreakable` wins**: speed 0 + no harvest regardless of `mimic_mining`. Does not change loot (loot always uses `mimic`). |
+| **Side effects** | Server + client dig feedback. Re-entry guarded so nested dig-speed events on the mimic itself are not rewritten again. |
+| **What it does *not* do** | Does **not** change collision, block state, or client mesh (that is `camouflage`). Does **not** replace loot by itself (loot always swaps to `mimic` while the rule is active). With `false`, players mine the **real** hardness/tool requirements while still getting mimic loot / optional camouflage. |
 
 ### `camouflage` (detail)
 

@@ -1,7 +1,7 @@
 # Another Stages
 
 > **Under construction** — packdev docs are incomplete and may change.  
-> **Mod beta:** `0.1.0.0.0` (NeoForge / Minecraft **26.1.2**). **1.21.1** port is **not ready yet** (coming).
+> **Mod beta:** `0.1.0.0.0` — NeoForge / Minecraft **26.1.2** and **1.21.1**.
 
 Stage gating for pack developers (items, blocks, recipes, GUIs, dimensions, and more).
 
@@ -27,7 +27,7 @@ Prefer **KubeJS** `AnotherStagesEvents.restrictions(e => { e.items… / e.recipe
 
 - [Stage Runtime](Stage-Runtime) — `stageChanged`, mutators, `registerStage`, `call_action` §cJSON ONLY§r
 - [Stage Items](Stage-Items) — managers → datapack → queries (migrated from Utils / Library)
-- [Stage Recipes](Stage-Recipes) — includes [compatibility list](Stage-Recipes#compatibility-list)
+- [Stage Recipes](Stage-Recipes) — [full support](Stage-Recipes#compatibility-list-full-support) + [vanilla path coverage](Stage-Recipes#vanilla-path-coverage)
 - [Stage Blocks](Stage-Blocks)
 - [Stage Guis](Stage-Guis) — menu open / force-close / slots
 - [Stage Generator](Stage-Generator) — in-game Menu (`/another_stages edit`) → fixed JSON/Kube files (+ known stages catalog)
@@ -35,11 +35,13 @@ Prefer **KubeJS** `AnotherStagesEvents.restrictions(e => { e.items… / e.recipe
 | Version | Support Status |
 |--------|---------------|
 | 26.1.2 | Supported |
-| 1.21.1 | Not Supported but it will be supported |
+| 1.21.1 | Supported |
 | 1.20.1 | Not Supported |
 | Older Versions | Not Supported |
 
-### Feature matrix (mod `0.1.0.0.0` on 26.1.2)
+**26.1.2 vs 1.21.1:** same packdev JSON/Kube surface on both lines. Internals differ where Neo 21.1 / recipe APIs differ (e.g. result lookup via `HolderLookup.Provider`).
+
+### Feature matrix (mod `0.1.0.0.0` on 26.1.2 and 1.21.1)
 
 | Area | Notes |
 |------|--------|
@@ -52,6 +54,10 @@ Prefer **KubeJS** `AnotherStagesEvents.restrictions(e => { e.items… / e.recipe
 | Hardcore item | `another_stages:stage_locked_hardcore` always hidden from JEI/EMI/REI |
 | Kube binding | `AnotherStages` only |
 | Stage Runtime | `stageChanged`, mutators, `registerStage(type,id)`, `call_action` §cJSON ONLY§r — [Stage-Runtime](Stage-Runtime) |
+
+## Contributing
+
+Pull requests that integrate **additional mods** into recipe/process path coverage are **greatly appreciated**. Merged work will be **credited** to the contributor. Issue requests still help prioritize what lands next; PRs that ship a working gate (and docs on [Stage-Recipes](Stage-Recipes) when relevant) are especially welcome.
 
 ## Commands
 

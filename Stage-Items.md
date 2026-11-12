@@ -30,7 +30,9 @@ Canonical new type: `another_stages:stage_item`. **Path:** any `data/<ns>/load/*
 | Case `inventory` (player inv scan; default every 30 ticks) | Another Stages 0.1.0.0.0 |
 | `inventory_ticks` | Another Stages 0.1.0.0.0 |
 | `can_pickup` / `pickup_message` | Another Stages 0.1.0.0.0 |
-| Kube `.casesAll(X)` (click+hands+inventory) | Another Stages 0.1.0.0.0 |
+| Kube `.caseAll(X)` (click+hands+inventory) | Another Stages 0.1.0.0.0 |
+| Kube `.caseRightClick` / `.consequenceBlock` / `.cases` / `.consequences` | Another Stages 0.1.0.0.0 |
+| Click cancel client+server (`cases` + `consequence`) | Another Stages 0.1.0.0.0 |
 | Overlay lock without dark tint; lock also on JEI ingredient list | Another Stages 0.1.0.0.0 |
 
 `overwritable` is obsolete and ignored if present.
@@ -53,14 +55,14 @@ AnotherStagesEvents.restrictions(event => {
     ])
     .items(['minecraft:diamond_sword', '#c:tools', '@ae2'])
     .exclude(['minecraft:wooden_sword'])
-    .rightClick().mainHand()
-    // or .otherCaseAll()     — click+hands only; does NOT add inventory
-    // or .casesAll() / .casesAll(20) — click+hands+inventory (ticks <1 → 30)
-    // .inventory() / .inventory(20)  — inventory case + interval
-    // .cases(['right_click', 'inventory'])
+    .caseRightClick().caseMainHand()
+    // or .caseAll() / .caseAll(20) — click+hands+inventory (ticks <1 → 30)
+    // .caseInventory() / .caseInventory(20)
+    // .cases(['right_click', 'inventory'])  // array or string
     .canPickup(false)
     .pickupMessage(true) // or String / Text; omit/false = silent
-    .blockDrop()
+    .consequenceBlockDrop()
+    // or .consequences('block_drop') / .consequences(['block_drop'])
     .tooltip(Text.translate('another_stages.tooltip.locked_bronze'))
     .tooltip(Text.of('Requires bronze age'))
     .hideDefaultTooltips(false)
@@ -92,13 +94,13 @@ AnotherStagesEvents.restrictions(event => {
       .containersWhitelist(true)
       .containers(['net.namespace.inventory.container.ExampleCraftingContainer'])
       .items(['minecraft:diamond_sword'])
-      .drop()
+      .consequenceDrop()
     )
     .when([1], branch => branch
       .containers(['net.namespace.inventory.container.ExampleChestContainer'])
-      .rightClick().leftClick()
+      .caseRightClick().caseLeftClick()
       .items(['minecraft:nether_star'])
-      .blockDelete()
+      .consequenceBlockDelete()
     )
 })
 ```
@@ -109,21 +111,21 @@ AnotherStagesEvents.restrictions(event => {
 
 | Kube | JSON | Default | What it does |
 |------|------|---------|--------------|
-| `.rightClick()` | `cases` / `other_case`: `right_click` | (absent) | Cancel right-click when rule applies; hand consequences if set |
-| `.leftClick()` | `left_click` | (absent) | Cancel left-click / attack when rule applies |
-| `.mainHand()` | `main_hand` | (absent) | Apply `consequence` when item is in main hand |
-| `.offHand()` | `off_hand` | (absent) | Apply `consequence` when item is in off hand |
-| `.inventory()` / `.inventory(X)` | `inventory` + `inventory_ticks` | ticks `30` | Adds inventory case; apply `consequence` to **player** inv (items+armor+offhand). `X` omitted or `&lt; 1` → 30 |
-| `.casesAll()` / `.casesAll(X)` | four click/hand + `inventory` | ticks `30` | All interaction cases **including** inventory; sets `inventory_ticks` like `.inventory(X)` |
-| `.otherCaseAll()` | `["all"]` | (absent) | Legacy: four click/hand cases only — **not** `inventory` |
-| `.cases([...])` | `cases: [...]` | `[]` | Preferred alias of `other_case`; merges into the same list |
+| `.caseRightClick()` | `cases` / `other_case`: `right_click` | (absent) | Cancel right-click / use-item **client+server** when rule applies |
+| `.caseLeftClick()` | `left_click` | (absent) | Cancel left-click / attack **client+server** when rule applies (client also cancels attack key before dig prediction) |
+| `.caseMainHand()` | `main_hand` | (absent) | Apply `consequence` when item is in main hand |
+| `.caseOffHand()` | `off_hand` | (absent) | Apply `consequence` when item is in off hand |
+| `.caseInventory()` / `.caseInventory(X)` | `inventory` + `inventory_ticks` | ticks `30` | Adds inventory case; apply `consequence` to **player** inv (items+armor+offhand). `X` omitted or `&lt; 1` → 30 |
+| `.caseAll()` / `.caseAll(X)` | four click/hand + `inventory` | ticks `30` | All interaction cases **including** inventory; sets `inventory_ticks` like `.caseInventory(X)` |
+| `.cases([...])` / `.cases('…')` | `cases: [...]` | `[]` | Array or string; merges into the same case list (`other_case` still accepted in JSON) |
 | `.canPickup(bool)` | `can_pickup` | `true` | If `false`, blocks picking up matching ItemEntities while the rule is active |
 | `.pickupMessage(true/false/String/Text)` | `pickup_message` | `""` (silent) | Action-bar when pickup denied; `true` = default lang key |
-| `.drop()` | `consequence: "drop"` | `drop` | Drop / remove stack |
-| `.delete()` | `delete` | — | Delete stack |
-| `.block()` | `block` | — | Cancel use (click/hand); alone does **not** eject inventory |
-| `.blockDrop()` | `block_drop` | — | Block use + drop outside container |
-| `.blockDelete()` | `block_delete` | — | Block use + delete outside container |
+| `.consequenceDrop()` | `consequence: "drop"` | `drop` | Drop / remove stack (hand/inventory/container) |
+| `.consequenceDelete()` | `delete` | — | Delete stack |
+| `.consequenceBlock()` | `block` | — | Cancel click/use only; alone does **not** eject inventory; no attribute hacks |
+| `.consequenceBlockDrop()` | `block_drop` | — | Block use + drop outside container |
+| `.consequenceBlockDelete()` | `block_delete` | — | Block use + delete outside container |
+| `.consequences([...])` / `.consequences('…')` | `consequence` (string) | last wins | Array or string; runtime keeps **one** consequence (last non-blank). JSON is always a single string |
 | `.viewerOverlay()` | `recipe_viewer: "overlay"` | `overlay` | Lock badge on item (GUI + JEI list); no dark tint |
 | `.viewerHardcore()` | `hardcore` | — | Replace model with flat hardcore lock |
 | `.viewerHide()` | `hide` | — | Remove from JEI ingredients while rule applies |
@@ -133,7 +135,7 @@ AnotherStagesEvents.restrictions(event => {
 | `.logicAnd()` | `stages_logic: "AND"` | `AND` | All stages must match |
 | `.logicOr()` / `.logicDefOr()` / `.logicDefAnd()` | `OR` / `DEF_OR` / `DEF_AND` | — | See Logic |
 
-Multiple case verbs = union (same as a JSON list). Legacy packs using only `other_case` still load unchanged.
+Multiple case verbs = union (same as a JSON list). Legacy JSON key `other_case` still loads; Kube short verbs (`.rightClick()`, `.block()`, …) are **removed**.
 
 ### Tooltips / feedback text (Kube + JSON)
 
@@ -254,10 +256,21 @@ Wherever JSON has an array, the builder takes an array: `.stages([...])`, `.item
 |--|--|
 | **What it does** | Lists contexts where `consequence` (and click cancel) apply beyond container-open filtering. |
 | **Default** | `[]` (no click/hand/inventory case; containers still use `containers_*` on open). |
-| **Accepted values** | `right_click`, `left_click`, `main_hand`, `off_hand`, `inventory`, `all`. JSON key **`cases`** (preferred) or legacy **`other_case`**; both → merge. |
-| **How it combines** | Union of listed cases. `all` → four click/hand cases only; keep `inventory` if listed with `all`. Kube `.casesAll(X)` = four + `inventory` + `inventory_ticks`. DEF `if[]` branches may set their own case lists. |
-| **Side effects** | `inventory`: every `inventory_ticks` server ticks scans **player** inventory only (items+armor+offhand) and applies `consequence` (drop/delete/…). No open GUI required. |
-| **What it does *not* do** | `inventory` does **not** scan open chests/TE menus (that remains `containers_*`). JSON `all` / `.otherCaseAll()` do **not** imply `inventory`. `consequence: "block"` alone does not eject inventory stacks. |
+| **Accepted values** | `right_click`, `left_click`, `main_hand`, `off_hand`, `inventory`, `all`. JSON key **`cases`** (preferred) or legacy **`other_case`**; both → merge. Kube: `.caseRightClick()` … or `.cases([...])` / `.cases('…')`. |
+| **How it combines** | Union of listed cases. `all` → four click/hand cases only; keep `inventory` if listed with `all`. Kube `.caseAll(X)` = four + `inventory` + `inventory_ticks`. DEF `if[]` branches may set their own case lists. |
+| **Side effects** | `right_click` / `left_click`: cancel interact / use-item / attack **on client and server**. Client also cancels `InteractionKeyMappingTriggered` (attack=0 / use=1) so dig hold and use prediction never start — `LeftClickBlock` alone is too late for survival hold dig. `inventory`: every `inventory_ticks` server ticks scans **player** inventory only (items+armor+offhand) and applies `consequence` (drop/delete/…). No open GUI required. |
+| **What it does *not* do** | `inventory` does **not** scan open chests/TE menus (that remains `containers_*`). JSON `all` does **not** imply `inventory`. `consequence: "block"` alone does not eject inventory stacks and does not change attack attributes. Empty hand is never gated by click cases. |
+
+### `consequence` (detail)
+
+| | |
+|--|--|
+| **What it does** | Action when a matching case fires: drop/delete stack, or cancel click/use (`block` / `block_*`). |
+| **Default** | `drop` |
+| **Accepted values** | `drop`, `delete`, `block`, `block_drop`, `block_delete`. JSON string. Kube: `.consequenceBlock()` … or `.consequences('block')` / `.consequences(['block'])` (last non-blank wins). |
+| **How it combines** | One consequence per rule (or per DEF `if` branch). With `right_click`/`left_click`, any non-null consequence gates cancel; `block` is cancel-only. |
+| **Side effects** | Server action-bar message on click cancel. Hand/inventory cases may eject stacks for drop/delete variants. |
+| **What it does *not* do** | Does **not** mutate player attack damage or send fake block updates. Does **not** turn JSON into an array. |
 
 ### Recipe viewer (JEI)
 
