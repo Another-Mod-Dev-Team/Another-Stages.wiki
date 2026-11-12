@@ -104,7 +104,7 @@ JSON string channel uses the same lang-key vs literal heuristic. Prefer Kube `Te
 
 | Kube | JSON | Default | What it does |
 |------|------|---------|--------------|
-| `.logicAnd()` / `.logicOr()` | `stages_logic` | `AND` | How stage conditions combine. |
+| `.logicAnd()` / `.logicOr()` | `stages_logic` | `AND` | How stage conditions combine: `AND` or `OR` only. |
 | `.stages([...])` | `stages` | empty (= always apply if matchers hit) | `{ stage_type, stage, is }`. `is` default `false` = lock while stage **missing**. |
 | `.blocks([...])` | `blocks` / `block` | empty | Matchers: block id, `#tag`, `@modid`, `regex:<pattern>`. |
 | `.exclude([...])` | `exclude` | empty | Never lock these blocks for this rule. |
@@ -187,13 +187,15 @@ With Jade installed:
 
 ## 4. Queries (exceptional)
 
+Script helpers (classic JS `if` / `for` / …) — not part of `restrict()`. Fluent `.logic*` / `.stages` above remain valid for persistent block locks.
+
 ```js
 if (AnotherStages.playerHasStage(player, 'bronze_age')) { /* … */ }
-AnotherStages.addPlayerStage(player, 'bronze_age') // see Stage-Items bindings
+else { AnotherStages.addPlayerStage(player, 'bronze_age') }
 if (AnotherStages.teamHasStage(player, 'team_unlock')) { /* … */ }
 ```
 
-Full table: [Stage Items → Query](Stage-Items#3-query-bindings-exceptional).
+Full method catalog: **[Kube-Stage-API](Kube-Stage-API)**.
 
 ---
 

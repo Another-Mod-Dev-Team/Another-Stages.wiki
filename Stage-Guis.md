@@ -12,7 +12,7 @@ GUI gating is **new in Another Stages** (not migrated from Utils / Library). Sta
 
 ## 1. KubeJS (preferred)
 
-Prefer **`AnotherStagesEvents.restrictions`**. Legacy `AnotherStages.guis.restrict()…` still works. Queries stay on `AnotherStages.*HasStage`.
+Prefer **`AnotherStagesEvents.restrictions`**. Legacy `AnotherStages.guis.restrict()…` still works. Fluent `.logic*` / `.stages` remain valid for persistent GUI locks. Script queries/mutators (`AnotherStages.playerHasStage` / `addPlayerStage` / …) use classic JS `if`/`for`/`while` — full catalog: **[Kube-Stage-API](Kube-Stage-API)**.
 
 ```js
 AnotherStagesEvents.restrictions(event => {

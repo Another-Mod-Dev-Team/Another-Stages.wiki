@@ -75,7 +75,7 @@ Anything that only crafts when a **player is interacting in a menu** (crafting t
 
 ## 1. KubeJS (preferred)
 
-Prefer **`AnotherStagesEvents.restrictions`**. Legacy top-level `AnotherStages.recipes.restrict()…` still works. Queries stay on `AnotherStages.playerHasStage` / …
+Prefer **`AnotherStagesEvents.restrictions`**. Legacy top-level `AnotherStages.recipes.restrict()…` still works. Queries/mutators stay on `AnotherStages.playerHasStage` / … — **[Kube-Stage-API](Kube-Stage-API)** (classic JS `if`/`for`/`while`). Fluent `.logic*` / `.stages` remain valid here for persistent recipe locks.
 
 ```js
 AnotherStagesEvents.restrictions(event => {
@@ -234,14 +234,14 @@ Config `feedback.recipe_blocked_actionbar` (`false` by default): if `true`, onli
 
 Not part of `restrict()` — script helpers to **read** Library/AS stages (do not lock recipes by themselves).
 
-**Isolated from KubeJS built-in stages:** `AnotherStages.playerHasStage` / `addPlayerStage` / … read and write **only** IskaLib `StageRegistry`. They do **not** use KubeJS’s own stage API. Do not mix the two systems. Full table: [Stage-Items § bindings](Stage-Items#3-stage-bindings-query--mutate).
+**Isolated from KubeJS built-in stages:** `AnotherStages.playerHasStage` / `addPlayerStage` / … read and write **only** IskaLib `StageRegistry`. They do **not** use KubeJS’s own stage API. Do not mix the two systems. Full catalog: **[Kube-Stage-API](Kube-Stage-API)**.
 
 ```js
 if (AnotherStages.playerHasStage(player, 'bronze_age')) { /* … */ }
-AnotherStages.addPlayerStage(player, 'bronze_age')
+else { AnotherStages.addPlayerStage(player, 'bronze_age') }
 ```
 
-Full query table: [Stage Items → Query](Stage-Items#3-query-bindings-exceptional).
+Full method reference: [Kube-Stage-API](Kube-Stage-API).
 
 ---
 

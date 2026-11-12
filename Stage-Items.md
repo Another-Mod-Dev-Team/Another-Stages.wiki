@@ -41,7 +41,7 @@ Canonical new type: `another_stages:stage_item`. **Path:** any `data/<ns>/load/*
 
 ## 1. KubeJS (preferred)
 
-Register restrictions with **`AnotherStagesEvents.restrictions`** in **`server_scripts`**. Stage **queries and mutators** (`AnotherStages.playerHasStage` / `addPlayerStage` / …) stay on the **`AnotherStages`** binding for any server script event (no `Stages` alias). Legacy top-level `AnotherStages.items.restrict()…` still works.
+Register restrictions with **`AnotherStagesEvents.restrictions`** in **`server_scripts`**. Stage **queries and mutators** (`AnotherStages.playerHasStage` / `addPlayerStage` / …) stay on the **`AnotherStages`** binding for any server script event (no `Stages` alias) — full catalog + classic JS `if`/`for`/`while`: **[Kube-Stage-API](Kube-Stage-API)**. Fluent `.logic*` / `.stages` / `.when` below remain valid for persistent gating. Legacy top-level `AnotherStages.items.restrict()…` still works.
 
 ### Classic AND
 
@@ -78,7 +78,7 @@ Auto-id form: `another_stages:kjs/item/<fingerprint>` (collisions get `_2`, `_3`
 
 ### DEF_OR (branches)
 
-Indices in `.when([...], …)` match positions in `.stages([...])` (same model as JSON `if` / `conditions`).
+Indices in `.when([...], …)` match positions in `.stages([...])` (same model as JSON `if` / `conditions`). Indices inside one branch are always AND.
 
 ```js
 AnotherStagesEvents.restrictions(event => {
@@ -105,7 +105,7 @@ AnotherStagesEvents.restrictions(event => {
 })
 ```
 
-`.logicDefAnd()` + several `.when(...)` requires every branch to pass.
+`.logicDefOr()` — the rule is active if any `.when()` branch passes. `.logicDefAnd()` — every branch must pass. Empty `.when()` list = not active. Per-branch inventory / click consequences still apply on every passing branch, even under `.logicDefAnd()`.
 
 ### Verb ↔ JSON
 
@@ -300,9 +300,21 @@ Custom `tooltips` / component tooltips replace the default “locked until stage
 
 ### Logic
 
-- `AND` — all stage conditions must match  
-- `OR` — any stage condition  
-- `DEF_OR` / `DEF_AND` — use `if[]` with `conditions` indices into `stages[]`
+Two `DEF_*` meanings exist in this family of mods. **Stage Items use branch combination** (this page). Per-`if` index evaluation is [Stage Actions](Stage-Actions) (first matching branch) and Utils [Command Items](https://github.com/unfamily/Iskandert_Utilities/wiki/Command-Items) / [Command Macros](https://github.com/unfamily/Iskandert_Utilities/wiki/Command-Macros) / [Suspicious Delivery](https://github.com/unfamily/Iskandert_Utilities/wiki/Suspicious-Delivery#mod-and-stage-gates-3500000) (every passing `if` in `do[]`).
+
+| `stages_logic` | Rule is active when | Indices inside one `if[]` / `.when()` branch |
+|----------------|---------------------|-----------------------------------------------|
+| `AND` (default) | All `stages[]` match | — (no `if[]`) |
+| `OR` | Any `stages[]` entry matches | — |
+| `DEF_OR` | Any `if[]` branch passes | Always AND |
+| `DEF_AND` | Every `if[]` branch passes | Always AND |
+
+| | |
+|--|--|
+| Empty `if[]` | Rule is not active |
+| Per-branch consequences | Inventory / click consequences of **every passing branch** still apply, including under `DEF_AND` (the all-branches gate decides whether the rule itself is active for tooltips, viewer, pickup, etc.) |
+| Client | Overlays, tooltips, and click-cancel preview treat `DEF_*` as **AND over all `stages[]`**, not as `if[]` branches. Server evaluates branches. DEF click-cancel is server-only |
+| Kube | `.logicDefOr()` / `.logicDefAnd()` / `.when()` exist **only** on items |
 
 ### Items / exclude
 
@@ -350,42 +362,24 @@ Each entry: item id, `#tag`, `@modid`, or `regex:<javaPattern>` (`Pattern.find()
 
 ## 3. Stage bindings (query + mutate)
 
-Prefer managers for pack **gating**. Use the binding for script logic and to **grant/revoke** Library stages from any **server** Kube event (`PlayerEvents`, `ItemEvents`, `AnotherStagesEvents.stageChanged`, …).
+Prefer managers (§1) for pack **gating** (including `.logic*` / `.when` — still valid). For **script** logic use classic JS (`if` / `else` / `for` / `while` / …) with the `AnotherStages` binding from any **server** Kube event.
 
 These call **IskaLib `StageRegistry` only**. They are **not** KubeJS’s built-in stage system — do not mix the two.
 
-```js
-// Query
-if (AnotherStages.playerHasStage(player, 'bronze_age')) { /* … */ }
-if (AnotherStages.teamHasStage(player, 'team_unlock')) { /* … */ }
-if (AnotherStages.worldHasStage(player.level, 'global_event')) { /* … */ }
-if (AnotherStages.playerHasStageMatching(player, '^age_')) { /* … */ }
+**Full method catalog (canonical):** **[Kube-Stage-API](Kube-Stage-API)**.
 
-// Mutate (server-only; returns boolean; fires Library hooks → Stage Actions JSON + stageChanged)
-AnotherStages.addPlayerStage(player, 'bronze_age')
-AnotherStages.removePlayerStage(player, 'bronze_age')
-AnotherStages.setPlayerStage(player, 'bronze_age', true) // or false
-AnotherStages.addWorldStage(player.level, 'global_event')
-AnotherStages.removeWorldStage(player.level, 'global_event')
-AnotherStages.addTeamStage(player, 'team_unlock')      // player's current team (team_player)
-AnotherStages.removeTeamStage(player, 'team_unlock')
-AnotherStages.addNamedTeamStage(player.level, 'MyTeam', 'raid') // raw team key/name
+```js
+if (AnotherStages.playerHasStage(player, 'bronze_age')) { /* … */ }
+else { AnotherStages.addPlayerStage(player, 'bronze_age') }
+
+for (const id of ['a', 'b']) {
+  if (!AnotherStages.playerHasStage(player, id)) {
+    AnotherStages.addPlayerStage(player, id, true) // hideLog
+  }
+}
 ```
 
-| Method | Default / notes | What it does | Side effects |
-|--------|-----------------|--------------|--------------|
-| `playerHasStage(player, stage)` | — | Personal stages only | Read-only |
-| `teamHasStage(player, stage)` | — | Player **team** stages only (not personal) | Read-only |
-| `worldHasStage(level, stage)` | — | World stages | Read-only |
-| `*HasStageMatching(..., regex)` | — | Any matching stage id (`Pattern.find`) | Read-only |
-| `addPlayerStage(player, stage[, hideLog])` | `hideLog=false` | Grant personal stage | Hooks / Stage Actions / `stageChanged` / client sync |
-| `removePlayerStage(player, stage[, hideLog])` | `hideLog=false` | Revoke personal stage | Same |
-| `setPlayerStage(player, stage, value)` | — | `true`=add, `false`=remove | Same |
-| `addWorldStage` / `removeWorldStage` / `setWorldStage` | — | World scope | Same (player may be null in `stageChanged`) |
-| `addTeamStage` / `removeTeamStage` / `setTeamStage` | — | Player's current team (`team_player`) | Prefer over named team when FTB sync is on |
-| `addNamedTeamStage` / `removeNamedTeamStage` | — | Explicit team key/name | Prefer `addTeamStage(player, …)` when possible |
-
-`hideLog=true` skips the Library INFO line; hooks still run. Client-side / invalid args → `false`. Commands `/iska_lib_stage …` / `/another_stages …` remain valid. Manual JSON actions: `/another_stages call_action …`.
+Summary: query (`playerHasStage` / `teamHasStage` / `worldHasStage` / `*Matching`), mutate (`add*` / `remove*` / `set*` for player/world/team/named team), `registerStage` / `registerStages`. `hideLog=true` skips the Library INFO line; hooks still run. Client-side / invalid args → `false`. Commands `/iska_lib_stage …` / `/another_stages …` remain valid. Manual JSON actions: `/another_stages call_action …`.
 
 ---
 
