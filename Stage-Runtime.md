@@ -13,6 +13,7 @@ Server-side **stage lifecycle** APIs owned by Another Stages (when installed): K
 | `AnotherStages.registerStage(type, id)` | Another Stages 0.1.0.0.0 |
 | `/another_stages call_action` (JSON ONLY mirror) | Another Stages 0.1.0.0.0 |
 | Library `/iska_lib_stage call_action` restored | Library 1.14.0.1.0 |
+| Legacy subcommand `action` (same role as `call_action`) | Older Utils / Library builds only — **not** current |
 | Client world rebuild only for camouflage stage diffs | Another Stages 0.1.0.0.0 |
 
 ---
@@ -24,7 +25,7 @@ Server-side **stage lifecycle** APIs owned by Another Stages (when installed): K
 | `stageChanged` | Fires on server when Library grants/revokes a player/world/team stage |
 | Mutators | Call Library `StageRegistry` (hooks + JSON actions + `stageChanged` still run) |
 | `registerStage` | Adds id to **typed Tab suggestions** only — does **not** grant the stage |
-| `call_action` | Manually runs a **datapack** Stage Action by id — **§cJSON ONLY§r** / **§cSOLO JSON§r** |
+| `call_action` | Manually runs a **datapack** Stage Action by id — **§cJSON ONLY§r** (legacy verb on some older builds: `action`) |
 | Client sync | S2C stage lists for JEI/UI; world mesh rebuild only if camouflage stage_block ids change |
 
 **Not here:** item/recipe/block/GUI restriction fields → [Stage-Items](Stage-Items) / [Stage-Recipes](Stage-Recipes) / [Stage-Blocks](Stage-Blocks) / [Stage-Guis](Stage-Guis). JSON action `if`/`delay`/`onCall` format → Utils [Stage-Actions](https://github.com/unfamily/iskandert_utilities/wiki/Stage-Actions).
@@ -47,7 +48,7 @@ AnotherStagesEvents.stageChanged(event => {
 
 ---
 
-## Commands — `call_action` (§cJSON ONLY§r / §cSOLO JSON§r)
+## Commands — `call_action` (§cJSON ONLY§r)
 
 Runs a named datapack Stage Action (`iska_utils:stage_actions` / `iska_lib:stage_actions`).
 
@@ -55,17 +56,24 @@ Runs a named datapack Stage Action (`iska_utils:stage_actions` / `iska_lib:stage
 |--|--|
 | **What it does** | Executes Library `StageActionsManager.executeActionById` for the target player(s) |
 | **Default** | `force=false`, `silent=false`, `hide=false` |
-| **Accepted** | `target` entities (players), `action_id` word, optional booleans |
+| **Accepted** | Verb **`call_action`** (current). On **some older Utils / Library versions** the subcommand was only **`action`** — same role, different token. Current AS + Library expect `call_action` only. |
 | **Combines** | Respects action `onCall`; `force=true` bypasses `onCall=false` |
 | **Side effects** | Server only; rechecks stage conditions at run time; does **not** open menus by itself |
-| **Does *not* do** | Does **not** fire Kube `stageChanged`; does **not** run script handlers; only JSON actions |
+| **Does *not* do** | Does **not** fire Kube `stageChanged`; does **not** run script handlers; only JSON actions. Does **not** accept the legacy `action` verb on current builds. |
 
 ```
 /iska_lib_stage call_action <target> <action_id> [force] [silent] [hide]
 /another_stages call_action <target> <action_id> [force] [silent] [hide]
 ```
 
-Both roots are registered (Library owns actions; AS mirrors). Chat success/fail text marks **§cJSON ONLY§r** / **§cSOLO JSON§r**. Tab suggestions for `call_action` and `action_id` show the same red tooltip in the command GUI.
+Legacy (older builds only — do not use on current AS / Library):
+
+```
+/iska_lib_stage action <target> <action_id> …
+/iska_utils_stage action <target> <action_id> …
+```
+
+Both roots are registered on current builds (Library owns actions; AS mirrors). Chat success/fail text marks **§cJSON ONLY§r**. Tab suggestions for `call_action` and `action_id` show the same red tooltip in the command GUI.
 
 ---
 
@@ -204,3 +212,4 @@ Kube `registerStage` is script-side — rerun scripts / restart to re-apply afte
 - [Stage-Items § bindings](Stage-Items#3-stage-bindings-query--mutate)
 - [Stage-Generator](Stage-Generator)
 - [Stage-Blocks](Stage-Blocks) (`camouflage`)
+
