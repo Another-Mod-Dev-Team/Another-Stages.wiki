@@ -24,14 +24,29 @@ These call **IskaLib `StageRegistry` only**. They are **not** KubeJS’s built-i
 
 Fluent `.logic*` / `.stages` / `.when` remain **fully valid** — they define rules that re-evaluate over time (server + JEI/client). Script `if` / `for` is for **one-shot or reactive** logic when you already have a `player` / `level`. Both coexist.
 
-You need a live `player` or `level` from an event (or command context). Bare top-level script load has neither — do not call query/mutate there without one.
+**Where you can use queries/mutators:** any **`server_scripts`** handler that gives you a `Player` and/or `Level` — login, ticks, item/block events, commands, `stageChanged`, custom pack events, etc. There is **no** special “stage event only” requirement. Bare top-level script load (no player/level yet) must not call them.
+
+**Register ≠ grant:** `playerHasStage` / `addPlayerStage` / `remove*` / `set*` never add ids to the Tab catalog. Call `AnotherStages.registerStage(type, id)` / `registerStages` at script load (or use datapack `iska_lib:known_stages` / a restriction that references the id) if you want `/iska_lib_stage add|remove …` suggestions. Runtime grant/check still works without registration.
 
 ---
 
-## Full example (classic JS control flow)
+## Examples by Kube context
+
+Same API everywhere — only how you obtain `player` / `level` changes.
+
+### Tab catalog first (load-time)
 
 ```js
-// server_scripts — any server event that gives a player
+// Does NOT give anyone the stage — only Tab / known-stage catalog
+AnotherStages.registerStage('player', 'bronze_age')
+AnotherStages.registerStages('player', ['bronze_tools', 'stone_age'])
+AnotherStages.registerStage('world', 'raid_week')
+AnotherStages.registerStage('team', 'raid_ready')
+```
+
+### Login / join
+
+```js
 PlayerEvents.loggedIn(event => {
   const player = event.player
   const level = player.level
@@ -39,7 +54,7 @@ PlayerEvents.loggedIn(event => {
   if (AnotherStages.playerHasStage(player, 'bronze_age')) {
     // already unlocked
   } else {
-    AnotherStages.addPlayerStage(player, 'bronze_age')
+    AnotherStages.addPlayerStage(player, 'bronze_age') // grants; Tab needs registerStage above
   }
 
   if (AnotherStages.worldHasStage(level, 'raid_week')
@@ -52,20 +67,92 @@ PlayerEvents.loggedIn(event => {
       AnotherStages.addPlayerStage(player, id, true) // hideLog
     }
   }
-
-  let n = 0
-  while (n < 3 && !AnotherStages.playerHasStageMatching(player, '^quest_')) {
-    // … pack-specific loop body …
-    n++
-  }
 })
+```
 
+### Stage change (reactive)
+
+```js
 AnotherStagesEvents.stageChanged(event => {
   if (event.stageType === 'player' && event.added && event.stage === 'bronze_age') {
-    AnotherStages.addPlayerStage(event.player, 'bronze_tools', true)
+    if (event.player != null) {
+      AnotherStages.addPlayerStage(event.player, 'bronze_tools', true)
+    }
+  }
+  if (event.stageType === 'world' && event.added && event.stage === 'raid_week') {
+    // world grant — player may be null; use level from server if needed
   }
 })
 ```
+
+### Item use / right-click
+
+```js
+ItemEvents.rightClicked('minecraft:stick', event => {
+  const player = event.player
+  if (!AnotherStages.playerHasStage(player, 'stick_quest')) {
+    event.cancel()
+    return
+  }
+  if (AnotherStages.playerHasStageMatching(player, '^quest_done_')) {
+    // bonus path
+  }
+})
+```
+
+### Block break / place
+
+```js
+BlockEvents.broken('minecraft:diamond_ore', event => {
+  const player = event.player
+  if (player == null) return
+  if (!AnotherStages.playerHasStage(player, 'mining_tier_2')) {
+    event.cancel()
+  }
+})
+
+BlockEvents.placed('minecraft:crafting_table', event => {
+  const player = event.player
+  if (player == null) return
+  if (AnotherStages.worldHasStage(player.level, 'no_crafting_tables')) {
+    event.cancel()
+  }
+})
+```
+
+### Player tick / loops
+
+```js
+PlayerEvents.tick(event => {
+  const player = event.player
+  if (player.age % 100 !== 0) return
+
+  let n = 0
+  while (n < 3 && !AnotherStages.playerHasStageMatching(player, '^quest_')) {
+    // pack-specific poll body
+    n++
+  }
+
+  for (const id of ['daily_a', 'daily_b']) {
+    if (AnotherStages.teamHasStage(player, id)) {
+      // team already has this daily flag
+    }
+  }
+})
+```
+
+### Command / custom server script
+
+```js
+ServerEvents.commandRegistry(event => {
+  // inside your command execute callback:
+  // const player = …; const level = player.level
+  // if (AnotherStages.worldHasStage(level, 'event_on')) { … }
+  // else { AnotherStages.addWorldStage(level, 'event_on') }
+})
+```
+
+Queries do **not** replace persistent [Stage-Items](Stage-Items) / recipe / block / GUI **restrictions** (JEI + continuous gates). Use `if` for pack script reactions; use managers/JSON for lasting locks.
 
 ---
 
@@ -84,6 +171,14 @@ All return `boolean`. Read-only. `null` / empty stage / missing server context �
 | **Side effects** | None |
 | **Does *not* do** | Does **not** check team or world stages |
 
+```js
+if (AnotherStages.playerHasStage(player, 'bronze_age')) {
+  // has personal stage
+} else {
+  // missing
+}
+```
+
 ### `AnotherStages.teamHasStage(player, stage)`
 
 | | |
@@ -94,6 +189,14 @@ All return `boolean`. Read-only. `null` / empty stage / missing server context �
 | **How it combines** | Same as other booleans |
 | **Side effects** | None |
 | **Does *not* do** | Does **not** check personal stages; needs a resolved team |
+
+```js
+if (AnotherStages.teamHasStage(player, 'team_unlock')) {
+  // team has it
+} else if (AnotherStages.playerHasStage(player, 'solo_fallback')) {
+  // personal fallback
+}
+```
 
 ### `AnotherStages.worldHasStage(level, stage)`
 
@@ -106,6 +209,12 @@ All return `boolean`. Read-only. `null` / empty stage / missing server context �
 | **Side effects** | None |
 | **Does *not* do** | Does **not** check player/team |
 
+```js
+if (AnotherStages.worldHasStage(player.level, 'global_event')) {
+  // world flag on
+}
+```
+
 ### `AnotherStages.playerHasStageMatching(player, regex)`
 
 | | |
@@ -116,6 +225,12 @@ All return `boolean`. Read-only. `null` / empty stage / missing server context �
 | **How it combines** | Same as other booleans |
 | **Side effects** | None |
 | **Does *not* do** | Does **not** grant stages; invalid pattern never throws to the packdev script (returns `false`) |
+
+```js
+if (AnotherStages.playerHasStageMatching(player, '^age_')) {
+  // any personal id containing age_…
+}
+```
 
 ### `AnotherStages.teamHasStageMatching(player, regex)`
 
@@ -128,6 +243,12 @@ All return `boolean`. Read-only. `null` / empty stage / missing server context �
 | **Side effects** | None |
 | **Does *not* do** | Does **not** match personal/world ids |
 
+```js
+if (AnotherStages.teamHasStageMatching(player, '^raid_')) {
+  // any team raid_* stage
+}
+```
+
 ### `AnotherStages.worldHasStageMatching(level, regex)`
 
 | | |
@@ -138,6 +259,12 @@ All return `boolean`. Read-only. `null` / empty stage / missing server context �
 | **How it combines** | Same as other booleans |
 | **Side effects** | None |
 | **Does *not* do** | Does **not** match player/team ids |
+
+```js
+if (AnotherStages.worldHasStageMatching(player.level, 'event_')) {
+  // any world event_* stage
+}
+```
 
 ---
 
@@ -156,6 +283,13 @@ All call Library `StageRegistry`. On success: hooks, JSON Stage Actions, S2C syn
 | **Side effects** | Hooks / Stage Actions / `stageChanged` / client sync. `hideLog=true` skips Library INFO log only |
 | **Does *not* do** | Does **not** add team/world stages |
 
+```js
+if (!AnotherStages.playerHasStage(player, 'bronze_age')) {
+  AnotherStages.addPlayerStage(player, 'bronze_age')
+  // or: AnotherStages.addPlayerStage(player, 'bronze_age', true) // hideLog
+}
+```
+
 ### `AnotherStages.removePlayerStage(player, stage[, hideLog])`
 
 | | |
@@ -167,6 +301,12 @@ All call Library `StageRegistry`. On success: hooks, JSON Stage Actions, S2C syn
 | **Side effects** | Same family as add |
 | **Does *not* do** | Does **not** clear team/world |
 
+```js
+if (AnotherStages.playerHasStage(player, 'tutorial_lock')) {
+  AnotherStages.removePlayerStage(player, 'tutorial_lock')
+}
+```
+
 ### `AnotherStages.setPlayerStage(player, stage, value)`
 
 | | |
@@ -177,6 +317,11 @@ All call Library `StageRegistry`. On success: hooks, JSON Stage Actions, S2C syn
 | **How it combines** | Useful when a flag is already computed |
 | **Side effects** | Same as add/remove |
 | **Does *not* do** | Does **not** accept a third hideLog arg (use add/remove for that) |
+
+```js
+const unlock = /* pack condition */ true
+AnotherStages.setPlayerStage(player, 'bronze_age', unlock)
+```
 
 ---
 
@@ -193,6 +338,12 @@ All call Library `StageRegistry`. On success: hooks, JSON Stage Actions, S2C syn
 | **Side effects** | Hooks / Stage Actions / `stageChanged` (player may be null on the event) / sync |
 | **Does *not* do** | Does **not** grant personal/team |
 
+```js
+if (!AnotherStages.worldHasStage(level, 'global_event')) {
+  AnotherStages.addWorldStage(level, 'global_event')
+}
+```
+
 ### `AnotherStages.removeWorldStage(level, stage)`
 
 | | |
@@ -204,6 +355,12 @@ All call Library `StageRegistry`. On success: hooks, JSON Stage Actions, S2C syn
 | **Side effects** | Same family as add |
 | **Does *not* do** | — |
 
+```js
+if (AnotherStages.worldHasStage(level, 'temp_event')) {
+  AnotherStages.removeWorldStage(level, 'temp_event')
+}
+```
+
 ### `AnotherStages.setWorldStage(level, stage, value)`
 
 | | |
@@ -212,6 +369,10 @@ All call Library `StageRegistry`. On success: hooks, JSON Stage Actions, S2C syn
 | **Accepted** | `Level`, stage id, boolean |
 | **Side effects** | Same as add/remove |
 | **Does *not* do** | — |
+
+```js
+AnotherStages.setWorldStage(level, 'global_event', true)
+```
 
 ---
 
@@ -228,6 +389,15 @@ All call Library `StageRegistry`. On success: hooks, JSON Stage Actions, S2C syn
 | **Side effects** | Same mutate family |
 | **Does *not* do** | Does **not** change personal stages; fails if the player has no team |
 
+```js
+if (!AnotherStages.teamHasStage(player, 'team_unlock')) {
+  AnotherStages.addTeamStage(player, 'team_unlock')
+} else {
+  AnotherStages.removeTeamStage(player, 'old_flag')
+}
+AnotherStages.setTeamStage(player, 'raid_ready', true)
+```
+
 ### `AnotherStages.addNamedTeamStage(level, teamName, stage)` / `removeNamedTeamStage`
 
 | | |
@@ -239,9 +409,19 @@ All call Library `StageRegistry`. On success: hooks, JSON Stage Actions, S2C syn
 | **Side effects** | Same mutate family |
 | **Does *not* do** | Prefer `addTeamStage(player, …)` when the acting player’s team is the target |
 
+```js
+if (/* admin path */) {
+  AnotherStages.addNamedTeamStage(level, 'MyTeam', 'raid')
+} else {
+  AnotherStages.removeNamedTeamStage(level, 'MyTeam', 'raid')
+}
+```
+
 ---
 
 ## Catalog — `registerStage` / `registerStages`
+
+Usually at **script load** (no player needed) — Tab catalog only. **Not** called automatically by `addPlayerStage` / `playerHasStage` / other mutators or queries.
 
 ### `AnotherStages.registerStage(stageType, stage)`
 
@@ -252,7 +432,16 @@ All call Library `StageRegistry`. On success: hooks, JSON Stage Actions, S2C syn
 | **Accepted** | `stageType`: `player` / `world` / `team` (`team_player` → `team`); stage id string |
 | **How it combines** | Unions with datapack `iska_lib:known_stages` and other contributors |
 | **Side effects** | Memory catalog; Kube regs persist for the process until cleared/reload patterns apply |
-| **Does *not* do** | Does **not** grant the stage to anyone; **no** `/register_stage` command |
+| **Does *not* do** | Does **not** grant the stage to anyone; **no** `/register_stage` command; does **not** run when you only `addPlayerStage` |
+
+```js
+AnotherStages.registerStage('player', 'bronze_age')
+AnotherStages.registerStage('world', 'global_event')
+// later, in an event:
+if (!AnotherStages.playerHasStage(player, 'bronze_age')) {
+  AnotherStages.addPlayerStage(player, 'bronze_age')
+}
+```
 
 ### `AnotherStages.registerStages(stageType, stages)`
 
@@ -261,9 +450,13 @@ All call Library `StageRegistry`. On success: hooks, JSON Stage Actions, S2C syn
 | **What it does** | Batch of `registerStage` for one typed branch |
 | **Accepted** | `stageType`, collection/array of ids |
 | **Side effects** | Same as single register |
-| **Does *not* do** | Does **not** grant stages |
+| **Does *not* do** | Does **not** grant stages; does **not** replace `add*` |
 
-Datapack alternative and Stage Generator export: [Stage-Runtime — registerStage](Stage-Runtime#binding--registerstage-tab-catalog), [Stage-Generator](Stage-Generator#known-stages-tab-catalog).
+```js
+AnotherStages.registerStages('player', ['bronze_age', 'iron_age', 'steel_age'])
+```
+
+Datapack alternative and Stage Generator export: [Stage-Runtime](Stage-Runtime), [Stage-Generator](Stage-Generator#known-stages-tab-catalog).
 
 ---
 

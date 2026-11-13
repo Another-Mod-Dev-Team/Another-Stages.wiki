@@ -116,7 +116,7 @@ Register them explicitly:
 
 Usable from any **server** Kube event (not only `stageChanged`), with classic JS control flow (`if` / `for` / `while` / …).
 
-**Full method reference (canonical):** **[Kube-Stage-API](Kube-Stage-API)**.
+**Full method reference + `if` examples per method and per Kube event (login, item, block, tick, …):** **[Kube-Stage-API](Kube-Stage-API)**. Usable in any `server_scripts` handler with a player/level.
 
 | Group | Methods (see catalog) |
 |-------|------------------------|

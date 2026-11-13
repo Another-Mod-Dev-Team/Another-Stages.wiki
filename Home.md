@@ -32,13 +32,14 @@ Prefer **KubeJS** `AnotherStagesEvents.restrictions(e => { e.items… / e.recipe
 
 **Datapack tip:** any folder under `data/<ns>/load/` is fine if `"type"` matches; recommended subfolders are conventions only. Bundle many rules in one JSON (`restrictions` array). Library `bootstrap.datapack_paths` (KubeJS / Open Loader / Global Packs / zips) are scanned at bootstrap.
 
-- [Kube Stage API](Kube-Stage-API) — centralized `AnotherStages.*` methods + classic JS `if`/`for`/`while`
+- [Kube Stage API](Kube-Stage-API) — centralized `AnotherStages.*` methods; usable in any server script; `if`/`for`/`while` examples per method and per event
 - [Stage Runtime](Stage-Runtime) — `stageChanged`, mutators, `registerStage`, `call_action` **JSON ONLY**
 - [Stage Actions](Stage-Actions) — JSON actions run on stage add/remove (`iska_utils:stage_actions`)
 - [Stage Items](Stage-Items) — managers → datapack → queries (migrated from Utils / Library)
 - [Stage Recipes](Stage-Recipes) — [full support](Stage-Recipes#compatibility-list-full-support) + [vanilla path coverage](Stage-Recipes#vanilla-path-coverage)
 - [Stage Blocks](Stage-Blocks)
 - [Stage Guis](Stage-Guis) — menu open / force-close / slots
+- [Overlapping restrictions](Overlapping-Restrictions) — when several rules match the same target: resolution flow + `.priority`
 - [Stage Generator](Stage-Generator) — in-game Menu (`/another_stages edit`) → fixed JSON/Kube files (+ known stages catalog)
 
 | Version | Support Status |
@@ -58,6 +59,7 @@ Prefer **KubeJS** `AnotherStagesEvents.restrictions(e => { e.items… / e.recipe
 | Recipes | New in AS (Library bridge API); managers + JSON matchers; JEI hide/overlay |
 | Blocks | New in AS; managers + JSON; `mimic` + `camouflage`; Jade; `stop_tick` (dangerous opt-in) |
 | Guis | New in AS; managers + JSON; close on open; slot gates |
+| Overlapping rules | Shared `priority` / `.priority(n)` — [Overlapping-Restrictions](Overlapping-Restrictions) |
 | Stage Generator | `/another_stages edit` (+ Library `edit` if AS); Menu+ghost+tables; fixed-path JSON/Kube save; known-stages catalog |
 | Jade | Optional; stage_block mimic/unknown + stage_item rename/hardcore |
 | Hardcore item | `another_stages:stage_locked_hardcore` always hidden from JEI/EMI/REI |
