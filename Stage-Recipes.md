@@ -1,6 +1,6 @@
 # Stage Recipes
 
-[← Home](Home) · [Overlapping restrictions](Overlapping-Restrictions) · [Full support ↓](#compatibility-list-full-support) · [Vanilla path coverage ↓](#vanilla-path-coverage)
+[← Home](Home) · [Overlapping restrictions](Overlapping-Restrictions) · [Full support ↓](#compatibility-list-full-support) · [Partial support ↓](#partial-support)
 
 ## What this system does
 
@@ -18,7 +18,7 @@ Entry points for packdevs:
 
 Library exposes `RecipeBlockBridge`; Another Stages registers as the provider when installed.
 
-**Vanilla is fully supported** (see [Full support](#compatibility-list-full-support)). Mod coverage grows over time — also [Vanilla path coverage](#vanilla-path-coverage).
+**Vanilla is fully supported** (see [Full support](#compatibility-list-full-support)). Mod coverage grows over time — also [Partial support](#partial-support).
 
 | Feature                                                   | Since                                   |
 | --------------------------------------------------------- | --------------------------------------- |
@@ -126,7 +126,7 @@ If `.id(...)` is omitted → auto-id `another_stages:kjs/recipe/<fingerprint>` (
 | `.tooltips([...])` | `tooltips` | empty | Replaces string tooltip list. Each string is a **lang key** (dotted, no spaces → translated) **or** a **literal** (not translated). Non-empty custom tips replace the default “Recipe locked until stage …” line. |
 | `.hideDefaultTooltips(bool)` | `hide_default_tooltips` | `false` | `true` = clear JEI’s own recipe tooltips before AS tips are applied. |
 
-[Full support ↓](#compatibility-list-full-support) · [Vanilla path coverage ↓](#vanilla-path-coverage)
+[Full support ↓](#compatibility-list-full-support) · [Partial support ↓](#partial-support)
 
 ---
 
@@ -230,7 +230,7 @@ Team stage **data** is owned by IskaLib (`TeamStageData` / `iska_utils_team_stag
 Default: **silent** (GUI / recipe viewer already show the lock).  
 Config `feedback.recipe_blocked_actionbar` (`false` by default): if `true`, online owner gets an action-bar message when a gate fires **and** they have no container menu open (~3s cooldown). Skipped while a GUI is open.
 
-[Full support ↓](#compatibility-list-full-support) · [Vanilla path coverage ↓](#vanilla-path-coverage)
+[Full support ↓](#compatibility-list-full-support) · [Partial support ↓](#partial-support)
 
 ---
 
@@ -308,20 +308,17 @@ Install **either** `polymorph` **or** `polymorph_plus`, never both. AE2 Transfor
 
 ---
 
-## Vanilla path coverage
+## Partial support
 
-**Partial support:** only the listed paths are gated; unlisted machines of the mod = **bypass**. Toggle under common config `mixins.*`.
+Only the listed paths are gated; unlisted machines of the mod = **bypass**. Toggle under common config `mixins.*`.
 
 | Mod ID | Display name | Path (what is gated) | How | Owner subject | Since |
 |--------|--------------|----------------------|-----|---------------|-------|
 | `create` | Create | **1.21.1 NeoForge only** (no Create on AS 26). Gated: Mechanical Crafter; fan **BLASTING / SMOKING / HAUNTING / SPLASHING**; **BasinOperating** (Mixer + Press-in-basin); Press belt/world **PRESSING**; Millstone; Saw (`getRecipes` filter + `applyRecipe`; vertical belt cutting — not horizontal block-breaker); Crushing Wheels (`applyRecipe` no-op while locked — must **not** clear inventory / destroy the stack; Create then ejects the **unchanged** input = pass-through, no jam; next insert after stage grant crushes; controller auto-placed → owner from ItemEntity thrower or nearest player); Deployer; **manual item application**; Spout **filling** (`whenItemHeld` / `onItemReceived`); Item Drain **emptying** (`continueProcessing`); sandpaper **hand** (`SandPaperItem.finishUsingItem`) + deployer sandpaper via Deployer gate. **JEI dual-id:** `…_using_deployer` ↔ base for item_application / sandpaper. **Shared ids:** e.g. `create:honey_bottle` is both filling and emptying — distinguish with `recipe_types: create:filling` / `create:emptying`. **Not** gated: sequenced assembly; saw tree/block-breaker. Fan thrower via `CreateFanSubject`. Claim owner (place/open) for player-stage unlocks. | Mixin | `MachineOwners` / player (manual / sandpaper) / thrower UUID / null OK | 1.0.0.0.0 |
 | `createaddition` | Create Crafts & Additions | **1.21.1:** Rolling Mill (`find` rolling); Tesla Coil charging (`find`). **Not** gated: Liquid Blaze Burner / `liquid_burning` (hard to support usefully). Other CCA blocks (motor, accumulator, …) out of stage-recipe scope. | Mixin | `MachineOwners` | 1.0.0.0.0 |
 | `create_enchantment_industry` | Create Enchantment Industry | **1.21.1 NeoForge:** Printer (`PrintingRecipe` + `MachineOwners` via belt bind); Grindstone Drain (`GrindingRecipe` / disenchant fluid path). Blaze Enchanter/Forger and Apotheosis extras not gated in this pass. | Mixin | `MachineOwners` | 1.0.0.0.0 |
-| `create_central_kitchen` | Create Central Kitchen | **1.21.1:** no unique process BE — converts FD/etc. into Create sawing/deploying/mixing/pressing; those use the Create gates above. | Soft (via Create) | same as Create | 1.0.0.0.0 |
 | `create_dragons_plus` | Create Dragons Plus | **1.21.1:** fan **ending** / **freezing** datapack recipes (`EndingFanProcessingType` / `FreezingFanProcessingType`, same subject as Create fans). Compat-only transforms without a `RecipeHolder` are not stage-gated. Sanding / coloring not in this pass. | Mixin | thrower UUID / null OK | 1.0.0.0.0 |
 | `create_new_age` | Create New Age | **1.21.1:** Energiser (`EnergisingRecipe` via `EnergiserBehaviour.getRecipe`). Motors / heat / nuclear out of stage-recipe scope. | Mixin | `MachineOwners` | 1.0.0.0.0 |
-| `integratedcrafting` | Integrated Crafting | Schedule / craft paths when recipe id is mapped | Soft | UUID as-is | 1.0.0.0.0 |
-| `forestry` | Forestry CE | Worktable only | Mixin | Machine / no-owner | 1.0.0.0.0 |
 
 **Not supported (do not claim):** Cooking for Blockheads Cooking Table; Pam’s HarvestCraft 2 tools-in-crafting-grid; Mekanism **SPS / Boiler / Fission** (and other multiblocks without datapack recipe ids); Create sequenced assembly; Create saw horizontal block-breaker; CDP fan sanding/coloring / hardcoded compat transforms.
 
