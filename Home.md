@@ -11,7 +11,9 @@
 
 Stage gating for pack developers (items, blocks, recipes, GUIs, dimensions, and more).
 
-**Requires:** [Iskandert's Library](https://www.curseforge.com/minecraft/mc-mods/iskanderts-library) + Another Config Manager.
+**Requires:** [Iskandert's Library](https://www.curseforge.com/minecraft/mc-mods/iskanderts-library) **1.14.0.1.0+** + Another Config Manager.
+
+> **Stage system:** stages themselves live in **Iskandert's Library**, which stores the stage data (player / team / world) and provides the base commands (`/iska_lib_stage`). Another Stages builds on that base and adds the gating (items, recipes, blocks, GUIs) and packdev APIs. Library works on its own without Another Stages, and its stages are also used by features of other mods.
 
 ## Heritage
 
