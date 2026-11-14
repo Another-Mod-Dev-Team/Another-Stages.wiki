@@ -7,7 +7,7 @@
 > This GitHub wiki is still kept up to date as a backup, but the website is the primary source.
 
 > **Under construction** — packdev docs are incomplete and may change.  
-> **Mod beta:** `0.1.0.0.0` — NeoForge / Minecraft **26.1.2** and **1.21.1**.
+> **Version:** `1.0.0.0.0` — NeoForge / Minecraft **26.1.2** and **1.21.1**.
 
 Stage gating for pack developers (items, blocks, recipes, GUIs, dimensions, and more).
 
@@ -17,11 +17,11 @@ Stage gating for pack developers (items, blocks, recipes, GUIs, dimensions, and 
 
 ## Heritage
 
-Stage **item** gating did **not** start here:
+Stage gating did **not** start here, but before Another Stages it covered only **stage items** and **stage actions**, as **JSON only** (no KubeJS, no recipe / block / GUI locks):
 
-1. **Iskandert's Utilities** — original datapack surface (`iska_utils:stage_item`, …). Historical pages: [Stage-Items](https://github.com/unfamily/Iskandert_Utilities/wiki/Stage-Items) (and other `Stage-*` on the [Utils wiki](https://github.com/unfamily/Iskandert_Utilities/wiki/Home)).
+1. **Iskandert's Utilities** — original JSON datapack types `iska_utils:stage_item` and `iska_utils:stage_actions`. Historical pages: [Stage-Items](https://github.com/unfamily/Iskandert_Utilities/wiki/Stage-Items) (and other `Stage-*` on the [Utils wiki](https://github.com/unfamily/Iskandert_Utilities/wiki/Home)).
 2. **Iskandert's Library** — shared stage registry / CRUD (`/iska_lib_stage`), free `load/` paths + `iska_lib:` type aliases (**Library `1.12.0.0.0+`**).
-3. **Another Stages** — owns item / recipe / block / GUI **gating** when installed; Library skips its item handler to avoid double-filter. Pre-AS JSON `type` values still work under any `data/<ns>/load/**`.
+3. **Another Stages** — takes over item gating when installed (Library skips its item handler to avoid double-filter) and adds new gating for recipes, blocks and GUIs, plus KubeJS APIs. Pre-AS JSON `type` values still work under any `data/<ns>/load/**`.
 
 Stage **CRUD** (add/remove/list/…) stays on Library. **JSON stage actions** are documented here: [Stage-Actions](Stage-Actions). This mod adds gating + packdev APIs (Kube managers, JEI, …).
 
@@ -53,7 +53,7 @@ Prefer **KubeJS** `AnotherStagesEvents.restrictions(e => { e.items… / e.recipe
 
 **26.1.2 vs 1.21.1:** same packdev JSON/Kube surface on both lines. Internals differ where Neo 21.1 / recipe APIs differ (e.g. result lookup via `HolderLookup.Provider`).
 
-### Feature matrix (mod `0.1.0.0.0` on 26.1.2 and 1.21.1)
+### Feature matrix (mod `1.0.0.0.0` on 26.1.2 and 1.21.1)
 
 | Area | Notes |
 |------|--------|
