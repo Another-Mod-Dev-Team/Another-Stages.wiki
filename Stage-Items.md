@@ -11,7 +11,7 @@ When several rules match the same item, see **[Overlapping restrictions](Overlap
 
 ### Heritage
 
-Same feature as the old Utils / Library wiki (JSON only there) ([Stage-Items](https://github.com/unfamily/Iskandert_Utilities/wiki/Stage-Items)):
+Same feature as the old Utils / Library wiki (JSON only there) ([Stage-Items](https://github.com/Another-Mod-Dev-Team/iskandert_utilities/wiki/Stage-Items)):
 
 1. **Utilities** — `iska_utils:stage_item` (any `load/**`; recommended `load/iska_utils_stage_items/`).
 2. **Library `1.12.0.0.0+`** — alias `iska_lib:stage_item`.
@@ -23,7 +23,7 @@ Canonical new type: `another_stages:stage_item`. **Path:** any `data/<ns>/load/*
 
 | Feature | Since |
 |---------|--------|
-| Core JSON gating (`stages`, `items`, `exclude`, containers, `other_case`, consequences, DEF_*) | Utilities → Library (see [old wiki](https://github.com/unfamily/Iskandert_Utilities/wiki/Stage-Items)); still valid; **moved to Another Stages** when AS is installed |
+| Core JSON gating (`stages`, `items`, `exclude`, containers, `other_case`, consequences, DEF_*) | Utilities → Library (see [old wiki](https://github.com/Another-Mod-Dev-Team/iskandert_utilities/wiki/Stage-Items)); still valid; **moved to Another Stages** when AS is installed |
 | Types `iska_utils:stage_item` / `iska_lib:stage_item` | Pre-AS (legacy, still accepted) |
 | Mod conditions on load JSON | Utilities **3.5.0.0.0+** (still valid); owned by AS when installed |
 | Datapack `another_stages:stage_item` | Another Stages 1.0.0.0.0 |
@@ -338,7 +338,7 @@ Custom `tooltips` / component tooltips replace the default “locked until stage
 
 ### Logic
 
-Two `DEF_*` meanings exist in this family of mods. **Stage Items use branch combination** (this page). Per-`if` index evaluation is [Stage Actions](Stage-Actions) (first matching branch) and Utils [Command Items](https://github.com/unfamily/Iskandert_Utilities/wiki/Command-Items) / [Command Macros](https://github.com/unfamily/Iskandert_Utilities/wiki/Command-Macros) / [Suspicious Delivery](https://github.com/unfamily/Iskandert_Utilities/wiki/Suspicious-Delivery#mod-and-stage-gates-3500000) (every passing `if` in `do[]`).
+Two `DEF_*` meanings exist in this family of mods. **Stage Items use branch combination** (this page). Per-`if` index evaluation is [Stage Actions](Stage-Actions) (first matching branch) and Utils [Command Items](https://github.com/Another-Mod-Dev-Team/iskandert_utilities/wiki/Command-Items) / [Command Macros](https://github.com/Another-Mod-Dev-Team/iskandert_utilities/wiki/Command-Macros) / [Suspicious Delivery](https://github.com/Another-Mod-Dev-Team/iskandert_utilities/wiki/Suspicious-Delivery#mod-and-stage-gates-3500000) (every passing `if` in `do[]`).
 
 | `stages_logic` | Rule is active when | Indices inside one `if[]` / `.when()` branch |
 |----------------|---------------------|-----------------------------------------------|

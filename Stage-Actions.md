@@ -71,7 +71,7 @@ This is **not** the [Stage Items](Stage-Items#logic) model (there, `DEF_*` combi
 | `mod_conditions` | Indices into `mods[]`, combined by `mods_logic`. Only `DEF_OR` is OR; any other value is AND. Stage group and mod group combine with **AND**. |
 | Which `if` runs | **First** matching branch’s `do` runs. If none match, top-level `do` runs (if present). |
 
-Same per-`if` index rules as Utils [Command Items](https://github.com/unfamily/Iskandert_Utilities/wiki/Command-Items) and [Command Macros](https://github.com/unfamily/Iskandert_Utilities/wiki/Command-Macros), except those run **every** passing `if` in `do[]`.
+Same per-`if` index rules as Utils [Command Items](https://github.com/Another-Mod-Dev-Team/iskandert_utilities/wiki/Command-Items) and [Command Macros](https://github.com/Another-Mod-Dev-Team/iskandert_utilities/wiki/Command-Macros), except those run **every** passing `if` in `do[]`.
 
 ### Mod conditions (3.5.0.0.0+)
 

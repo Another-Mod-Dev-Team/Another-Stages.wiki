@@ -19,7 +19,7 @@ Stage gating for pack developers (items, blocks, recipes, GUIs, dimensions, and 
 
 Stage gating did **not** start here, but before Another Stages it covered only **stage items** and **stage actions**, as **JSON only** (no KubeJS, no recipe / block / GUI locks):
 
-1. **Iskandert's Utilities** — original JSON datapack types `iska_utils:stage_item` and `iska_utils:stage_actions`. Historical pages: [Stage-Items](https://github.com/unfamily/Iskandert_Utilities/wiki/Stage-Items) (and other `Stage-*` on the [Utils wiki](https://github.com/unfamily/Iskandert_Utilities/wiki/Home)).
+1. **Iskandert's Utilities** — original JSON datapack types `iska_utils:stage_item` and `iska_utils:stage_actions`. Historical pages: [Stage-Items](https://github.com/Another-Mod-Dev-Team/iskandert_utilities/wiki/Stage-Items) (and other `Stage-*` on the [Utils wiki](https://github.com/Another-Mod-Dev-Team/iskandert_utilities/wiki/Home)).
 2. **Iskandert's Library** — shared stage registry / CRUD (`/iska_lib_stage`), free `load/` paths + `iska_lib:` type aliases (**Library `1.12.0.0.0+`**).
 3. **Another Stages** — takes over item gating when installed (Library skips its item handler to avoid double-filter) and adds new gating for recipes, blocks and GUIs, plus KubeJS APIs. Pre-AS JSON `type` values still work under any `data/<ns>/load/**`.
 
