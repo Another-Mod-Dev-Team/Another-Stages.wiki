@@ -11,7 +11,6 @@ When a stage is added or removed, actions in this directory can run commands.
 ```json
 {
   "type": "iska_utils:stage_actions",
-  "overwritable": false,
   "actions": [
     {
       "id": "gamemode_on_stage",
@@ -44,7 +43,6 @@ When a stage is added or removed, actions in this directory can run commands.
 ## Fields
 
 - `type`: Must be **iska_utils:stage_actions** [required] (alias `iska_lib:stage_actions` accepted)
-- `overwritable`: Reserved for future use (optional)
 - `actions`: Array of action definitions [required]
 
 ### Action fields
@@ -119,3 +117,5 @@ Tab suggestions for stages that are not yet granted can be registered via datapa
 ```
 
 Alias: `iska_utils:known_stages`. Reload with `/iska_lib_stage reload`. Full behavior + Kube `AnotherStages.registerStage` → [Kube-Stage-API](Kube-Stage-API) and [Stage-Runtime](Stage-Runtime).
+
+`overwritable` is obsolete and ignored if present.
